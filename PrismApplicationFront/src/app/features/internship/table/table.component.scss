@@ -1,0 +1,99 @@
+.table-container {
+  max-width: 1300px; /* 🔥 plus large */
+  margin: 50px auto;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+/* HEADER */
+.table-header {
+  padding: 28px 32px;
+
+  h2 {
+    font-size: 24px; /* 🔥 plus grand */
+    font-weight: 700;
+    color: #111827;
+  }
+}
+
+/* TABLE */
+.project-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  thead {
+    background: #f9fafb;
+  }
+
+  th {
+    text-align: left;
+    padding: 18px 32px; /* 🔥 plus d’espace */
+    font-size: 14px;
+    color: #6b7280;
+    font-weight: 600;
+  }
+
+  td {
+    padding: 22px 32px; /* 🔥 lignes plus grandes */
+    font-size: 15px;
+    color: #374151;
+  }
+
+  tbody tr {
+    transition: 0.25s;
+  }
+
+  tbody tr:hover {
+    background: #f9fafb;
+    transform: scale(1.01); /* 🔥 effet premium */
+  }
+
+  tbody tr:not(:last-child) {
+    border-bottom: 1px solid #f1f5f9;
+  }
+}
+
+/* ENTREPRISE */
+.company {
+  font-weight: 700;
+  font-size: 16px; /* 🔥 plus visible */
+  color: #111827;
+}
+
+/* BADGE DURÉE */
+.badge {
+  padding: 6px 14px;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.duration {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+/* STATUS */
+.status {
+  padding: 6px 16px;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status.active {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.status.pending {
+  background: #fef9c3;
+  color: #ca8a04;
+}
+
+.status.cancel {
+  background: #fee2e2;
+  color: #dc2626;
+}

@@ -1,0 +1,582 @@
+<div class="space-y-6">
+  <h1 class="text-3xl font-black">Store Admin</h1>
+  <p class="text-slate-500">
+    Professional back-office for catalog, orders, invoicing, and external product moderation.
+  </p>
+  <p *ngIf="loading" class="text-slate-500">Loading...</p>
+  <p *ngIf="message" class="text-emerald-600">{{ message }}</p>
+  <p *ngIf="error" class="text-rose-500">{{ error }}</p>
+
+  <div class="flex flex-wrap gap-2">
+    <span
+      class="px-3 py-1.5 rounded-xl text-xs font-bold border"
+      [ngClass]="isSectionActive('dashboard') ? 'bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-white text-slate-500 border-slate-200'"
+    >
+      Dashboard
+    </span>
+    <span
+      class="px-3 py-1.5 rounded-xl text-xs font-bold border"
+      [ngClass]="isSectionActive('categories') ? 'bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-white text-slate-500 border-slate-200'"
+    >
+      Category
+    </span>
+    <span
+      class="px-3 py-1.5 rounded-xl text-xs font-bold border"
+      [ngClass]="isSectionActive('products') ? 'bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-white text-slate-500 border-slate-200'"
+    >
+      Product
+    </span>
+    <span
+      class="px-3 py-1.5 rounded-xl text-xs font-bold border"
+      [ngClass]="isSectionActive('orders') ? 'bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-white text-slate-500 border-slate-200'"
+    >
+      Order
+    </span>
+    <span
+      class="px-3 py-1.5 rounded-xl text-xs font-bold border"
+      [ngClass]="isSectionActive('invoice') ? 'bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-white text-slate-500 border-slate-200'"
+    >
+      Invoice PDF Settings
+    </span>
+    <span
+      class="px-3 py-1.5 rounded-xl text-xs font-bold border"
+      [ngClass]="isSectionActive('external') ? 'bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-white text-slate-500 border-slate-200'"
+    >
+      External Products Import & Moderation
+    </span>
+  </div>
+
+  <div *ngIf="isSectionActive('dashboard')" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="p-4 border rounded-xl bg-white">
+      <p class="text-xs uppercase text-slate-400">Categories</p>
+      <p class="text-2xl font-black">{{ categories.length }}</p>
+    </div>
+    <div class="p-4 border rounded-xl bg-white">
+      <p class="text-xs uppercase text-slate-400">Products</p>
+      <p class="text-2xl font-black">{{ products.length }}</p>
+    </div>
+    <div class="p-4 border rounded-xl bg-white">
+      <p class="text-xs uppercase text-slate-400">Orders</p>
+      <p class="text-2xl font-black">{{ orders.length }}</p>
+    </div>
+    <div class="p-4 border rounded-xl bg-white">
+      <p class="text-xs uppercase text-slate-400">Action</p>
+      <span class="text-sm font-bold text-indigo-600">Auto refresh on</span>
+    </div>
+  </div>
+
+  <div *ngIf="isSectionActive('categories')" class="p-5 border rounded-2xl bg-white space-y-4">
+    <h2 class="text-xl font-black">Category Management</h2>
+    <div class="flex gap-2">
+      <input [(ngModel)]="newCategoryName" placeholder="Category name" class="px-3 py-2 border border-slate-200 rounded-xl w-full max-w-sm" />
+      <button (click)="createCategory()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold">Create</button>
+    </div>
+    <div class="space-y-2">
+      <div *ngFor="let c of categories" class="p-3 border rounded-xl flex items-center justify-between">
+        <span class="font-semibold">{{ c.nom }} <span class="text-xs text-slate-500">({{ c.active ? 'active' : 'inactive' }})</span></span>
+        <div class="flex gap-2">
+          <button (click)="toggleCategory(c.id)" class="px-3 py-1 bg-slate-100 rounded-lg text-xs font-bold">Toggle</button>
+          <button (click)="deleteCategory(c.id)" class="px-3 py-1 bg-rose-100 text-rose-600 rounded-lg text-xs font-bold">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isSectionActive('products')" class="p-5 border rounded-2xl bg-white space-y-4">
+    <h2 class="text-xl font-black">Product Management</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <input [(ngModel)]="newProduct.libelle" placeholder="Label" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <input [(ngModel)]="newProduct.ref" placeholder="Reference" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <select [(ngModel)]="newProduct.categorieId" class="px-3 py-2 border border-slate-200 rounded-xl">
+        <option [ngValue]="0">Select category</option>
+        <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.nom }}</option>
+      </select>
+      <input [(ngModel)]="newProduct.prix" type="number" placeholder="Price" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <input [(ngModel)]="newProduct.stock" type="number" placeholder="Stock" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <input type="file" (change)="onImageSelected($event)" class="px-3 py-2 border border-slate-200 rounded-xl" />
+    </div>
+    <button (click)="createProduct()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold">Create Product</button>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <input
+        [(ngModel)]="productSearch"
+        (ngModelChange)="onProductFiltersChanged()"
+        placeholder="Search by label/ref/category"
+        class="px-3 py-2 border border-slate-200 rounded-xl"
+      />
+      <select
+        [(ngModel)]="productCategoryFilter"
+        (ngModelChange)="onProductFiltersChanged()"
+        class="px-3 py-2 border border-slate-200 rounded-xl"
+      >
+        <option [ngValue]="0">All categories</option>
+        <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.nom }}</option>
+      </select>
+      <select
+        [(ngModel)]="productStockFilter"
+        (ngModelChange)="onProductFiltersChanged()"
+        class="px-3 py-2 border border-slate-200 rounded-xl"
+      >
+        <option value="all">All stock</option>
+        <option value="low">Low stock (&lt; 10)</option>
+        <option value="out">Out of stock</option>
+      </select>
+    </div>
+
+    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+          <tr>
+            <th class="text-left px-3 py-2">Image</th>
+            <th class="text-left px-3 py-2">Product</th>
+            <th class="text-left px-3 py-2">Category</th>
+            <th class="text-left px-3 py-2">Price</th>
+            <th class="text-left px-3 py-2">Stock</th>
+            <th class="text-right px-3 py-2">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of pagedProducts" class="border-t border-slate-100">
+            <td class="px-3 py-2">
+              <img
+                *ngIf="resolveProductImageUrl(p.imageName) as imageUrl; else noImage"
+                [src]="imageUrl"
+                [alt]="p.libelle"
+                class="h-12 w-12 rounded-xl object-cover border border-slate-200"
+              />
+              <ng-template #noImage>
+                <div class="h-12 w-12 rounded-xl bg-slate-100 border border-slate-200"></div>
+              </ng-template>
+            </td>
+            <td class="px-3 py-2">
+              <p class="font-semibold">{{ p.libelle }}</p>
+              <p class="text-xs text-slate-500">{{ p.ref || 'No ref' }}</p>
+            </td>
+            <td class="px-3 py-2">{{ getProductCategoryLabel(p) }}</td>
+            <td class="px-3 py-2">{{ p.prix }}</td>
+            <td class="px-3 py-2">
+              <div class="flex items-center gap-2">
+                <button (click)="addStock(p.id, -1)" class="px-2 py-1 bg-slate-100 rounded text-xs font-bold">-</button>
+                <input [(ngModel)]="productStockDraft[p.id]" type="number" min="0" class="w-20 px-2 py-1 border border-slate-200 rounded-lg text-sm" />
+                <button (click)="addStock(p.id, 1)" class="px-2 py-1 bg-slate-100 rounded text-xs font-bold">+</button>
+                <button (click)="addStock(p.id, 5)" class="px-2 py-1 bg-slate-100 rounded text-xs font-bold">+5</button>
+              </div>
+            </td>
+            <td class="px-3 py-2">
+              <div class="flex justify-end gap-2">
+                <button (click)="updateStock(p.id)" class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-xs font-bold">Save stock</button>
+                <button (click)="openEditProductModal(p)" class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold">Edit</button>
+                <button (click)="requestProductDelete(p)" class="px-3 py-1 bg-rose-100 text-rose-600 rounded-lg text-xs font-bold">Delete</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <p class="text-xs text-slate-500">
+        Showing {{ pagedProducts.length }} of {{ filteredProducts.length }} products
+      </p>
+      <div class="flex items-center gap-2">
+        <button (click)="setProductPage(productPage - 1)" [disabled]="productPage === 1" class="px-3 py-1 border rounded-lg text-xs font-bold disabled:opacity-40">Prev</button>
+        <span class="text-xs font-bold">Page {{ productPage }} / {{ totalProductPages }}</span>
+        <button (click)="setProductPage(productPage + 1)" [disabled]="productPage === totalProductPages" class="px-3 py-1 border rounded-lg text-xs font-bold disabled:opacity-40">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isSectionActive('orders')" class="p-5 border rounded-2xl bg-white space-y-4">
+    <h2 class="text-xl font-black">Orders / Payment / Invoice</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <input
+        [(ngModel)]="orderSearch"
+        (ngModelChange)="onOrderFiltersChanged()"
+        placeholder="Search by #order, customer, email, phone, city"
+        class="px-3 py-2 border border-slate-200 rounded-xl md:col-span-2"
+      />
+      <select
+        [(ngModel)]="orderStatusFilter"
+        (ngModelChange)="onOrderFiltersChanged()"
+        class="px-3 py-2 border border-slate-200 rounded-xl"
+      >
+        <option value="all">All statuses</option>
+        <option value="PENDING">PENDING</option>
+        <option value="PAID">PAID</option>
+        <option value="CANCELLED">CANCELLED</option>
+        <option value="REFUNDED">REFUNDED</option>
+      </select>
+    </div>
+
+    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+          <tr>
+            <th class="text-left px-3 py-2">Order</th>
+            <th class="text-left px-3 py-2">Customer</th>
+            <th class="text-left px-3 py-2">Contact</th>
+            <th class="text-left px-3 py-2">Total</th>
+            <th class="text-left px-3 py-2">Status</th>
+            <th class="text-right px-3 py-2">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let o of pagedOrders" class="border-t border-slate-100">
+            <td class="px-3 py-2">
+              <p class="font-semibold">#{{ o.id }}</p>
+              <p class="text-xs text-slate-500">{{ o.createdAt | date:'short' }}</p>
+            </td>
+            <td class="px-3 py-2">
+              <p class="font-semibold">{{ getOrderCustomerLabel(o) }}</p>
+              <p class="text-xs text-slate-500">{{ o.city || '-' }}</p>
+            </td>
+            <td class="px-3 py-2">
+              <p class="text-xs">{{ o.email || '-' }}</p>
+              <p class="text-xs text-slate-500">{{ o.tel || '-' }}</p>
+            </td>
+            <td class="px-3 py-2 font-semibold">{{ o.total | number:'1.2-2' }}</td>
+            <td class="px-3 py-2">
+              <span
+                class="px-2 py-1 rounded-lg text-xs font-bold"
+                [ngClass]="{
+                  'bg-slate-100 text-slate-700': o.status === 'PENDING',
+                  'bg-emerald-100 text-emerald-700': o.status === 'PAID',
+                  'bg-rose-100 text-rose-700': o.status === 'CANCELLED',
+                  'bg-amber-100 text-amber-700': o.status === 'REFUNDED'
+                }"
+              >
+                {{ o.status }}
+              </span>
+            </td>
+            <td class="px-3 py-2">
+              <div class="flex justify-end flex-wrap gap-2">
+                <button (click)="setOrderStatus(o.id, 'PENDING')" class="px-3 py-1 bg-slate-100 rounded-lg text-xs font-bold">PENDING</button>
+                <button (click)="setOrderStatus(o.id, 'PAID')" class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-xs font-bold">PAID</button>
+                <button (click)="requestSensitiveOrderStatusChange(o.id, 'CANCELLED')" class="px-3 py-1 bg-rose-100 text-rose-700 rounded-lg text-xs font-bold">CANCELLED</button>
+                <button (click)="requestSensitiveOrderStatusChange(o.id, 'REFUNDED')" class="px-3 py-1 bg-amber-100 text-amber-700 rounded-lg text-xs font-bold">REFUNDED</button>
+                <button (click)="openOrderDetails(o)" class="px-3 py-1 bg-slate-100 rounded-lg text-xs font-bold">Details</button>
+                <button (click)="downloadInvoice(o.id)" class="px-3 py-1 bg-indigo-600 text-white rounded-lg text-xs font-bold">Invoice PDF</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <p class="text-xs text-slate-500">
+        Showing {{ pagedOrders.length }} of {{ filteredOrders.length }} orders
+      </p>
+      <div class="flex items-center gap-2">
+        <button (click)="setOrderPage(orderPage - 1)" [disabled]="orderPage === 1" class="px-3 py-1 border rounded-lg text-xs font-bold disabled:opacity-40">Prev</button>
+        <span class="text-xs font-bold">Page {{ orderPage }} / {{ totalOrderPages }}</span>
+        <button (click)="setOrderPage(orderPage + 1)" [disabled]="orderPage === totalOrderPages" class="px-3 py-1 border rounded-lg text-xs font-bold disabled:opacity-40">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isSectionActive('external')" class="p-5 border rounded-2xl bg-white space-y-4">
+    <h2 class="text-xl font-black">External Products Import & Moderation</h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <input
+        [(ngModel)]="externalImportSource"
+        placeholder="Source (amazon, supplier-x...)"
+        class="px-3 py-2 border border-slate-200 rounded-xl"
+      />
+      <input
+        type="file"
+        accept=".json,.csv,application/json,text/csv"
+        (change)="onExternalImportFileSelected($event)"
+        class="px-3 py-2 border border-slate-200 rounded-xl"
+      />
+      <button (click)="importExternalProducts()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold">
+        Import JSON/CSV
+      </button>
+      <button (click)="analyzeExternalProducts()" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-bold">
+        Analyze AI Score
+      </button>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <label class="text-sm font-semibold">Status filter:</label>
+      <select [(ngModel)]="externalStatusFilter" (ngModelChange)="onExternalStatusFilterChanged()" class="px-3 py-2 border border-slate-200 rounded-xl">
+        <option value="ALL">ALL</option>
+        <option value="PENDING">PENDING</option>
+        <option value="APPROVED">APPROVED</option>
+        <option value="REJECTED">REJECTED</option>
+      </select>
+    </div>
+
+    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+          <tr>
+            <th class="text-left px-3 py-2">Image</th>
+            <th class="text-left px-3 py-2">Name</th>
+            <th class="text-left px-3 py-2">Category</th>
+            <th class="text-left px-3 py-2">Price</th>
+            <th class="text-left px-3 py-2">Rating</th>
+            <th class="text-left px-3 py-2">Sales</th>
+            <th class="text-left px-3 py-2">AI Score</th>
+            <th class="text-left px-3 py-2">Reason</th>
+            <th class="text-left px-3 py-2">Status</th>
+            <th class="text-left px-3 py-2">Published</th>
+            <th class="text-left px-3 py-2">Initial Stock</th>
+            <th class="text-left px-3 py-2">Publish Image</th>
+            <th class="text-right px-3 py-2">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of externalProducts" class="border-t border-slate-100">
+            <td class="px-3 py-2">
+              <img
+                *ngIf="resolveProductImageUrl(externalPublishImageDraft[item.id] || item.externalImageUrl) as externalImage; else externalNoImage"
+                [src]="externalImage"
+                [alt]="item.externalName"
+                class="h-12 w-12 rounded-xl object-cover border border-slate-200"
+              />
+              <ng-template #externalNoImage>
+                <div class="h-12 w-12 rounded-xl bg-slate-100 border border-slate-200"></div>
+              </ng-template>
+            </td>
+            <td class="px-3 py-2 font-semibold">{{ item.externalName }}</td>
+            <td class="px-3 py-2">{{ item.externalCategory }}</td>
+            <td class="px-3 py-2">{{ item.externalPrice | number:'1.2-2' }}</td>
+            <td class="px-3 py-2">{{ item.externalRating ?? '-' }}</td>
+            <td class="px-3 py-2">{{ item.externalSalesCount ?? 0 }}</td>
+            <td class="px-3 py-2">
+              <span class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">
+                {{ ((item.aiScore ?? 0) * 100) | number:'1.0-0' }}%
+              </span>
+            </td>
+            <td class="px-3 py-2 text-xs text-slate-600">{{ item.reason || '-' }}</td>
+            <td class="px-3 py-2">
+              <span
+                class="px-2 py-1 rounded-lg text-xs font-bold"
+                [ngClass]="{
+                  'bg-slate-100 text-slate-700': item.status === 'PENDING',
+                  'bg-emerald-100 text-emerald-700': item.status === 'APPROVED',
+                  'bg-rose-100 text-rose-700': item.status === 'REJECTED'
+                }"
+              >
+                {{ item.status }}
+              </span>
+            </td>
+            <td class="px-3 py-2 text-xs">
+              <span *ngIf="item.publishedProductId; else notPublished" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-bold">
+                Product #{{ item.publishedProductId }}
+              </span>
+              <ng-template #notPublished>
+                <span class="text-slate-400">Not published</span>
+              </ng-template>
+            </td>
+            <td class="px-3 py-2">
+              <input
+                *ngIf="!item.publishedProductId"
+                [(ngModel)]="externalPublishStockDraft[item.id]"
+                type="number"
+                min="0"
+                class="w-24 px-2 py-1 border border-slate-200 rounded-lg text-sm"
+              />
+              <span *ngIf="item.publishedProductId" class="text-xs text-slate-400">-</span>
+            </td>
+            <td class="px-3 py-2">
+              <div class="space-y-2">
+                <input
+                  *ngIf="!item.publishedProductId"
+                  [(ngModel)]="externalPublishImageDraft[item.id]"
+                  placeholder="Image URL or uploaded image name"
+                  class="w-56 px-2 py-1 border border-slate-200 rounded-lg text-xs"
+                />
+                <input
+                  *ngIf="!item.publishedProductId"
+                  type="file"
+                  accept="image/*"
+                  (change)="onExternalPublishImageFileSelected(item.id, $event)"
+                  class="w-56 px-2 py-1 border border-slate-200 rounded-lg text-xs"
+                />
+              </div>
+            </td>
+            <td class="px-3 py-2">
+              <div class="flex justify-end gap-2">
+                <button
+                  *ngIf="item.status === 'APPROVED' && !item.publishedProductId"
+                  (click)="requestPublishExternalProduct(item)"
+                  class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold"
+                >
+                  Publish
+                </button>
+                <button
+                  *ngIf="item.status !== 'APPROVED'"
+                  (click)="approveExternalProduct(item.id)"
+                  class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-xs font-bold"
+                >
+                  Approve
+                </button>
+                <button
+                  *ngIf="item.status !== 'REJECTED'"
+                  (click)="rejectExternalProduct(item.id)"
+                  class="px-3 py-1 bg-rose-100 text-rose-700 rounded-lg text-xs font-bold"
+                >
+                  Reject
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="p-5 border rounded-2xl bg-white space-y-4" *ngIf="invoiceSettings && isSectionActive('invoice')">
+    <h2 class="text-xl font-black">Invoice PDF Settings</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <input [(ngModel)]="invoiceSettings.companyName" placeholder="Company Name" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <input [(ngModel)]="invoiceSettings.currencyLabel" placeholder="Currency Label" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <input [(ngModel)]="invoiceSettings.companyEmail" placeholder="Company Email" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <input [(ngModel)]="invoiceSettings.companyPhone" placeholder="Company Phone" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <input [(ngModel)]="invoiceSettings.vatRatePercent" type="number" placeholder="VAT %" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <input [(ngModel)]="invoiceSettings.logoClasspath" placeholder="Logo Classpath" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <textarea [(ngModel)]="invoiceSettings.footerNotes" placeholder="Footer notes" class="px-3 py-2 border border-slate-200 rounded-xl md:col-span-2"></textarea>
+      <textarea [(ngModel)]="invoiceSettings.thankYouMessage" placeholder="Thank you message" class="px-3 py-2 border border-slate-200 rounded-xl md:col-span-2"></textarea>
+    </div>
+    <div class="flex gap-2">
+      <button (click)="saveInvoiceSettings()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold">Save</button>
+      <button (click)="previewInvoiceSettings()" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-bold">Preview PDF</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="selectedOrderDetails as order" class="fixed inset-0 z-50 bg-black/40 flex justify-end" (click)="closeOrderDetails()">
+  <aside class="h-full w-full max-w-2xl bg-white p-6 overflow-y-auto space-y-4" (click)="$event.stopPropagation()">
+    <div class="flex items-start justify-between">
+      <div>
+        <h3 class="text-xl font-black">Order #{{ order.id }}</h3>
+        <p class="text-slate-500">{{ order.createdAt | date:'medium' }}</p>
+      </div>
+      <button (click)="closeOrderDetails()" class="px-3 py-1 bg-slate-100 rounded-lg text-xs font-bold">Close</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="p-3 border rounded-xl">
+        <h4 class="text-xs uppercase tracking-wide text-slate-500 font-bold mb-2">Customer</h4>
+        <p>{{ getOrderCustomerLabel(order) }}</p>
+        <p>{{ order.email || '-' }}</p>
+        <p>{{ order.tel || '-' }}</p>
+      </div>
+      <div class="p-3 border rounded-xl">
+        <h4 class="text-xs uppercase tracking-wide text-slate-500 font-bold mb-2">Delivery</h4>
+        <p>{{ order.adresse || '-' }}</p>
+        <p>{{ order.city || '-' }}</p>
+      </div>
+    </div>
+
+    <div class="p-3 border rounded-xl">
+      <h4 class="text-xs uppercase tracking-wide text-slate-500 font-bold mb-2">Ordered Items</h4>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-xs">
+          <thead class="text-slate-500 uppercase">
+            <tr>
+              <th class="text-left py-2">Product</th>
+              <th class="text-left py-2">Qty</th>
+              <th class="text-left py-2">Unit Price</th>
+              <th class="text-left py-2">Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let line of (order.items || [])" class="border-t border-slate-100">
+              <td class="py-2">{{ line.libelle }}</td>
+              <td class="py-2">{{ line.quantite }}</td>
+              <td class="py-2">{{ line.prix | number:'1.3-3' }}</td>
+              <td class="py-2">{{ (line.prix * line.quantite) | number:'1.3-3' }}</td>
+            </tr>
+            <tr *ngIf="!order.items || order.items.length === 0">
+              <td colspan="4" class="py-3 text-slate-500">No sub-items found for this order.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div *ngIf="showEditProductModal" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl p-6 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-xl font-black">Edit Product</h3>
+      <button (click)="closeEditProductModal()" class="px-2 py-1 text-sm font-bold text-slate-600">X</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <input [(ngModel)]="editProduct.libelle" placeholder="Label" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <input [(ngModel)]="editProduct.ref" placeholder="Reference" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <input [(ngModel)]="editProduct.prix" type="number" placeholder="Price" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <input [(ngModel)]="editProduct.stock" type="number" placeholder="Stock" class="px-3 py-2 border border-slate-200 rounded-xl" />
+      <select [(ngModel)]="editProduct.categorieId" class="px-3 py-2 border border-slate-200 rounded-xl">
+        <option [ngValue]="0">Select category</option>
+        <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.nom }}</option>
+      </select>
+      <input type="file" (change)="onEditImageSelected($event)" class="px-3 py-2 border border-slate-200 rounded-xl" />
+    </div>
+
+    <div class="flex justify-end gap-2">
+      <button (click)="closeEditProductModal()" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold">Cancel</button>
+      <button (click)="saveEditedProduct()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="pendingOrderStatusChange" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 space-y-4">
+    <h3 class="text-lg font-black">Confirm status change</h3>
+    <p class="text-sm text-slate-600">
+      You are about to set order #{{ pendingOrderStatusChange.orderId }} to
+      <span class="font-bold">{{ pendingOrderStatusChange.status }}</span>.
+      This action is sensitive.
+    </p>
+    <div class="flex justify-end gap-2">
+      <button (click)="cancelSensitiveOrderStatusChange()" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold">Cancel</button>
+      <button
+        (click)="confirmSensitiveOrderStatusChange()"
+        class="px-4 py-2 rounded-xl text-sm font-bold text-white"
+        [ngClass]="{
+          'bg-rose-600': pendingOrderStatusChange.status === 'CANCELLED',
+          'bg-amber-600': pendingOrderStatusChange.status === 'REFUNDED'
+        }"
+      >
+        Confirm
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="pendingProductDelete" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 space-y-4">
+    <h3 class="text-lg font-black">Delete product</h3>
+    <p class="text-sm text-slate-600">
+      You are about to delete
+      <span class="font-bold">{{ pendingProductDelete.productLabel }}</span>
+      (#{{ pendingProductDelete.productId }}). This action cannot be undone.
+    </p>
+    <div class="flex justify-end gap-2">
+      <button (click)="cancelProductDelete()" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold">Cancel</button>
+      <button (click)="confirmProductDelete()" class="px-4 py-2 bg-rose-600 text-white rounded-xl text-sm font-bold">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="pendingExternalPublish" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 space-y-4">
+    <h3 class="text-lg font-black">Confirm publish</h3>
+    <p class="text-sm text-slate-600">
+      Publish <span class="font-bold">{{ pendingExternalPublish.name }}</span>
+      with initial stock <span class="font-bold">{{ pendingExternalPublish.stock }}</span>?
+    </p>
+    <p class="text-xs text-slate-500" *ngIf="pendingExternalPublish.imageUrl">
+      Image: {{ pendingExternalPublish.imageUrl }}
+    </p>
+    <div class="flex justify-end gap-2">
+      <button (click)="cancelExternalPublish()" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold">Cancel</button>
+      <button (click)="confirmExternalPublish()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold">Publish</button>
+    </div>
+  </div>
+</div>

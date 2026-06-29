@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+.loading-fade,
+.content-fade {
+  animation: fadeInSoft 180ms ease-out;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  animation: spin 0.9s linear infinite;
+}
+
+.spinner-track {
+  fill: none;
+  stroke: #cbd5e1;
+  stroke-width: 3;
+}
+
+.spinner-head {
+  fill: none;
+  stroke: #4f46e5;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

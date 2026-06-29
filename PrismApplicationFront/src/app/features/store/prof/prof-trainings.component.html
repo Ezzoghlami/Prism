@@ -1,0 +1,94 @@
+<section class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">My Trainings</h2>
+  </div>
+
+  <div *ngIf="toast" class="alert alert-info">{{ toast }}</div>
+
+  <div class="card mb-3">
+    <div class="card-header">{{ editingId ? 'Edit training proposal' : 'Create training proposal' }}</div>
+    <div class="card-body">
+      <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+      <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Title</label>
+          <input class="form-control" [(ngModel)]="form.title" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Price</label>
+          <input class="form-control" type="number" min="0" [(ngModel)]="form.price" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Format</label>
+          <input class="form-control" [(ngModel)]="form.formatLabel" placeholder="Online / Hybrid..." />
+        </div>
+        <div class="col-md-12">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" rows="4" [(ngModel)]="form.description"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Training image (PNG/JPG/WEBP)</label>
+          <input class="form-control" type="file" accept=".png,.jpg,.jpeg,.webp" (change)="onImageSelected($event)" />
+          <small class="text-muted">Max 5MB. URL is not allowed.</small>
+          <div class="mt-2" *ngIf="uploadingImage">Uploading image...</div>
+          <img *ngIf="selectedImagePreview" [src]="selectedImagePreview" alt="preview" class="img-thumbnail mt-2" style="max-height: 120px;" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Pack label (optional)</label>
+          <input class="form-control" [(ngModel)]="form.packLabel" placeholder="Starter / Premium..." />
+        </div>
+      </div>
+
+      <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-primary" (click)="saveTraining()" [disabled]="saving">
+          {{ saving ? 'Saving...' : (editingId ? 'Update & Resubmit' : 'Submit for Approval') }}
+        </button>
+        <button *ngIf="editingId" class="btn btn-outline-secondary" (click)="cancelEdit()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>My Training Proposals</span>
+      <button class="btn btn-sm btn-outline-primary" (click)="loadTrainings()">Refresh</button>
+    </div>
+    <div class="card-body p-0">
+      <div *ngIf="loading" class="p-3">Loading...</div>
+      <table *ngIf="!loading" class="table table-hover mb-0">
+        <thead>
+        <tr>
+          <th>Title</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th>Rejection reason</th>
+          <th>Published product</th>
+          <th style="width: 180px;">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let row of trainings; trackBy: trackById">
+          <td>{{ row.title }}</td>
+          <td>{{ row.price | currency:'TND':'symbol':'1.2-2' }}</td>
+          <td>{{ row.status }}</td>
+          <td>{{ row.rejectionReason || '-' }}</td>
+          <td>{{ row.publishedProductId || '-' }}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-2" (click)="editTraining(row)" [disabled]="!canEdit(row)">
+              Edit
+            </button>
+            <button class="btn btn-sm btn-outline-danger" (click)="deleteTraining(row.id)" [disabled]="!canEdit(row)">
+              Delete
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="!trainings.length">
+          <td colspan="6" class="text-center py-3">No training proposals yet.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

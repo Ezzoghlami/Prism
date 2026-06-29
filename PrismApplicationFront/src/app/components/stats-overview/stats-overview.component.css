@@ -1,0 +1,203 @@
+.stats-container {
+  padding: 2rem 0;
+}
+
+.stat-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Common Card Styling */
+.chart-card, .value-card, .gauge-card {
+  background: white;
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.03);
+  border: 1px solid #f1f5f9;
+  transition: all 0.3s ease;
+}
+
+.chart-card:hover, .value-card:hover, .gauge-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
+}
+
+/* Header & Label Styling */
+.card-header {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+}
+
+.big-number {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: #0f172a;
+  font-family: 'Outfit', sans-serif;
+  margin-bottom: 0.25rem;
+}
+
+.small-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+/* Value Card Accent Bars */
+.value-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 1.5rem 2rem;
+}
+
+.accent-bar {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 40px;
+  border-radius: 2px;
+}
+
+.accent-bar.left { left: 0.75rem; }
+.accent-bar.right { right: 0.75rem; }
+
+/* Visual Wrapper */
+.visual-wrapper {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-chart {
+  width: 100%;
+  height: 100%;
+}
+
+.mini-chart.no-fill {
+  fill: none;
+}
+
+/* Gauge Styling */
+.gauge-card {
+  text-align: center;
+}
+
+.gauge-header {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #94a3b8;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+}
+
+.gauge-wrapper {
+  position: relative;
+  width: 140px;
+  margin: 0 auto;
+}
+
+.gauge-svg {
+  width: 100%;
+}
+
+.gauge-bg {
+  stroke: #f1f5f9;
+  stroke-width: 8;
+  fill: none;
+}
+
+.gauge-fill {
+  stroke-width: 8;
+  stroke-linecap: round;
+  fill: none;
+  transition: stroke-dasharray 1s ease-out;
+}
+
+.gauge-center {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.gauge-value {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.gauge-title {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.gauge-markers {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 0.5rem;
+  margin-top: -0.25rem;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+
+/* THEMES */
+
+/* Blue Theme */
+.theme-blue {
+  --theme-color: #3b82f6;
+  --theme-bg: #eff6ff;
+}
+
+.theme-blue .accent-bar { background: #3b82f6; }
+.theme-blue .value-card { background: #eff6ff; border-color: #dbeafe; }
+.theme-blue .chart-element-1, .theme-blue .chart-element-2, .theme-blue .chart-element-3, 
+.theme-blue .chart-element-4, .theme-blue .chart-element-5, .theme-blue .chart-element-6,
+.theme-blue .chart-element-7 { fill: #3b82f6; opacity: 0.8; }
+.theme-blue .gauge-fill { stroke: #3b82f6; }
+
+/* Red Theme */
+.theme-red {
+  --theme-color: #f43f5e;
+  --theme-bg: #fff1f2;
+}
+
+.theme-red .accent-bar { background: #f43f5e; }
+.theme-red .value-card { background: #fff1f2; border-color: #ffe4e6; }
+.theme-red .chart-line-main { stroke: #f43f5e; stroke-width: 4; stroke-linejoin: round; }
+.theme-red .chart-line-secondary { stroke: #fb7185; stroke-width: 3; stroke-linejoin: round; }
+.theme-red .gauge-fill { stroke: #f43f5e; }
+
+/* Green Theme */
+.theme-green {
+  --theme-color: #10b981;
+  --theme-bg: #ecfdf5;
+}
+
+.theme-green .accent-bar { background: #10b981; }
+.theme-green .value-card { background: #ecfdf5; border-color: #d1fae5; }
+.theme-green .chart-area { fill: #10b981; opacity: 0.3; stroke: #10b981; stroke-width: 3; }
+.theme-green .gauge-fill { stroke: #10b981; }
+
+/* Animations */
+@keyframes barDraw {
+  from { height: 0; y: 100; }
+}
+
+.chart-element-1, .chart-element-2, .chart-element-3, 
+.chart-element-4, .chart-element-5, .chart-element-6, .chart-element-7 {
+  animation: barDraw 1s ease-out forwards;
+}

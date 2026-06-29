@@ -1,0 +1,299 @@
+<div class="min-h-full rounded-3xl p-6 relative overflow-hidden bg-gradient-to-br from-indigo-50/50 via-purple-50/50 to-pink-50/50 dark:from-slate-900 dark:via-indigo-950/30 dark:to-slate-900">
+  
+  <!-- Ambient Background Glows -->
+  <div class="absolute -top-32 -left-32 w-[600px] h-[600px] bg-rose-300/30 dark:bg-rose-600/20 rounded-full mix-blend-multiply dark:mix-blend-lighten filter blur-[100px] opacity-70 animate-blob"></div>
+  <div class="absolute top-1/2 -right-32 w-[500px] h-[500px] bg-amber-300/30 dark:bg-amber-600/20 rounded-full mix-blend-multiply dark:mix-blend-lighten filter blur-[100px] opacity-70 animate-blob animation-delay-2000"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto space-y-8">
+    
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 rounded-3xl bg-white/60 dark:bg-slate-800/60 backdrop-blur-xl border border-white/50 dark:border-slate-700/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)]">
+      <div class="flex items-center gap-5">
+        <div class="h-16 w-16 rounded-2xl bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-500/30 -rotate-3">
+          <span class="material-icons text-3xl rotate-3">insert_invitation</span>
+        </div>
+        <div>
+          <h2 class="text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-rose-900 to-amber-900 dark:from-rose-100 dark:to-amber-200 font-outfit">
+            Academic Timeline Generator
+          </h2>
+          <p class="text-sm font-bold text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-widest">
+            PERIODS, EXAM WEEKS & HOLIDAYS
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a [routerLink]="['/admin', 'establishments', establishmentId, 'dashboard']"
+           class="group relative inline-flex items-center justify-center px-6 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 rounded-xl shadow-sm hover:shadow-md border border-slate-200 dark:border-slate-700 hover:-translate-y-0.5 transition-all outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500 overflow-hidden">
+          <div class="absolute inset-0 bg-slate-50 dark:bg-slate-700 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
+          <svg class="w-4 h-4 mr-2 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          <span class="relative z-10">Back to Hub</span>
+        </a>
+        <button class="group relative inline-flex items-center justify-center px-6 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-rose-600 to-amber-600 rounded-xl shadow-lg shadow-rose-500/30 hover:shadow-rose-500/50 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden focus:outline-none" (click)="showForm = true">
+           <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
+           <span class="material-icons text-[18px] mr-2 relative z-10">date_range</span>
+           <span class="relative z-10 text-white">Define Period</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Global Notifications -->
+    <div *ngIf="successMsg" class="p-4 rounded-2xl bg-emerald-500/10 backdrop-blur-md border border-emerald-500/20 shadow-lg shadow-emerald-500/5 text-emerald-700 dark:text-emerald-400 flex items-center justify-between animate-in fade-in slide-in-from-top-5">
+      <div class="flex items-center gap-3">
+        <div class="p-2 bg-emerald-500/20 rounded-xl"><span class="material-icons text-xl">check_circle</span></div>
+        <span class="font-bold text-sm tracking-wide">{{ successMsg }}</span>
+      </div>
+      <button (click)="successMsg=''" class="text-emerald-500 hover:text-emerald-800 p-2"><span class="material-icons text-lg">close</span></button>
+    </div>
+
+    <!-- Full Calendar Map -->
+    <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden relative">
+      <div class="absolute top-0 right-0 p-8 opacity-5">
+        <span class="material-icons text-[150px] text-rose-500">calendar_month</span>
+      </div>
+      
+      <div class="px-8 py-5 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-slate-50 to-transparent dark:from-slate-900/50 relative z-10 flex items-center justify-between">
+        <div>
+           <h3 class="text-lg font-bold text-slate-800 dark:text-white font-outfit flex items-center gap-2">
+             <span class="material-icons text-rose-500 text-[20px]">map</span> Timeline Visualization Map
+           </h3>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="flex gap-2 rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+            <button 
+              (click)="switchView('month')"
+              [ngClass]="currentView === 'month' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'"
+              class="px-3 py-1.5 rounded-md text-xs font-bold transition-all">
+              <span class="material-icons text-[14px] inline mr-1">calendar_view_month</span>Month
+            </button>
+            <button 
+              (click)="switchView('year')"
+              [ngClass]="currentView === 'year' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'"
+              class="px-3 py-1.5 rounded-md text-xs font-bold transition-all">
+              <span class="material-icons text-[14px] inline mr-1">calendar_view_year</span>Year
+            </button>
+          </div>
+          <div class="flex gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary"></span> Semester</span>
+             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-danger"></span> Exam</span>
+             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-warning"></span> Holiday</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="p-4 relative z-10" style="min-height: 400px;">
+        <div *ngIf="currentView === 'month'">
+          <full-calendar [options]="calendarOptions" class="w-full h-full"></full-calendar>
+        </div>
+        
+        <div *ngIf="currentView === 'year'" class="grid grid-cols-3 gap-4">
+          <div *ngFor="let month of [0,1,2,3,4,5,6,7,8,9,10,11]" class="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-900/50 hover:shadow-md transition-shadow">
+            <h4 class="font-bold text-sm text-slate-800 dark:text-white mb-3 pb-2 border-b border-slate-200 dark:border-slate-700">
+              {{ getMonthName(month) }}
+            </h4>
+            <div class="space-y-2">
+              <div *ngFor="let period of getPeriodsForMonth(month)" 
+                   class="p-2 rounded-lg text-xs font-bold text-white truncate"
+                   [style.backgroundColor]="period.color || '#6366f1'">
+                {{ period.name }}
+              </div>
+              <div *ngIf="getPeriodsForMonth(month).length === 0" class="text-[10px] text-slate-400 italic py-2">
+                No periods
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Structured List -->
+    <div class="rounded-3xl bg-white/60 dark:bg-slate-800/60 backdrop-blur-xl border border-white/50 dark:border-slate-700/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] overflow-hidden">
+      <div class="px-8 py-6 border-b border-white/40 dark:border-slate-700/40 flex justify-between items-center bg-gradient-to-r from-transparent via-white/20 to-transparent">
+        <h3 class="text-xl font-bold font-outfit text-slate-900 dark:text-white flex items-center gap-2">
+           <span class="material-icons text-indigo-500">rule</span> Active Logic Nodes
+        </h3>
+        <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 text-xs font-bold border border-slate-200 dark:border-slate-700 shadow-inner">
+          {{ periods.length }} Framework Active
+        </span>
+      </div>
+
+      <div class="p-6">
+         <div *ngIf="periods.length === 0" class="flex flex-col items-center justify-center py-16 text-center">
+            <div class="w-24 h-24 mb-6 rounded-[2rem] bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center text-slate-400 border border-white dark:border-slate-700 shadow-inner rotate-3">
+              <span class="material-icons text-[40px] -rotate-3 text-rose-300">work_history</span>
+            </div>
+            <h5 class="text-2xl font-black font-outfit text-slate-800 dark:text-white mb-2">No Active Timeframes</h5>
+            <p class="text-slate-500 font-medium max-w-sm leading-relaxed mb-6">Inject your first period node to begin structuring the academic timeline.</p>
+            <button class="group relative inline-flex items-center justify-center px-6 py-3 text-sm font-bold text-white bg-slate-800 dark:bg-slate-700 rounded-xl transition-all duration-300 hover:bg-slate-700 hover:-translate-y-1 focus:outline-none" (click)="showForm = true">
+              Establish Period Logic
+            </button>
+         </div>
+
+         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" *ngIf="periods.length > 0">
+           <div *ngFor="let p of periods" class="group bg-white/80 dark:bg-slate-900/80 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-700/50 shadow-sm hover:shadow-lg transition-all hover:border-indigo-200 dark:hover:border-indigo-800 flex flex-col relative overflow-hidden">
+             
+             <div class="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-20 transform translate-x-1/2 -translate-y-1/2" [style.backgroundColor]="p.color || '#6366f1'"></div>
+             
+             <div class="flex items-start justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-3 h-3 rounded-full shadow-sm" [style.backgroundColor]="p.color || '#6b7280'"></div>
+                  <h4 class="text-lg font-bold text-slate-900 dark:text-white leading-tight font-outfit truncate pr-2">{{ p.name }}</h4>
+                </div>
+             </div>
+
+             <div class="mb-4">
+               <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-widest border border-slate-200 dark:border-slate-700"
+                     [ngClass]="{
+                       'bg-indigo-50 text-indigo-700 border-indigo-200': p.periodType === 'SEMESTER',
+                       'bg-rose-50 text-rose-700 border-rose-200': p.periodType === 'EXAM_WEEK',
+                       'bg-amber-50 text-amber-700 border-amber-200': p.periodType === 'HOLIDAY',
+                       'bg-slate-100 text-slate-700 border-slate-200': p.periodType === 'OTHER' || p.periodType === 'ORIENTATION'
+                     }">
+                 {{ p.periodType }}
+               </span>
+             </div>
+
+             <div class="flex-1 bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-100 dark:border-slate-700 mb-6 space-y-3">
+                <div class="flex items-center gap-3">
+                  <span class="material-icons text-[16px] text-slate-400">event_note</span>
+                  <div class="flex flex-col">
+                    <span class="text-[9px] font-black uppercase tracking-widest text-slate-400">Start Date</span>
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200 font-mono">{{ p.startDate }}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="material-icons text-[16px] text-slate-400">event_available</span>
+                  <div class="flex flex-col">
+                    <span class="text-[9px] font-black uppercase tracking-widest text-slate-400">End Date</span>
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200 font-mono">{{ p.endDate }}</span>
+                  </div>
+                </div>
+                <div class="pt-2 mt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                   <span class="text-[9px] font-black uppercase tracking-widest text-slate-400">Academic Loop</span>
+                   <span class="text-xs font-bold text-slate-700 dark:text-slate-200">{{ p.academicYear }}</span>
+                </div>
+             </div>
+
+             <div class="flex gap-2">
+               <button class="flex-1 flex items-center justify-center p-2 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500 hover:text-white rounded-xl text-xs font-bold transition-all border border-indigo-100 dark:border-indigo-800" (click)="edit(p)">
+                 Modify Parameters
+               </button>
+               <button class="flex items-center justify-center p-2.5 bg-slate-50 dark:bg-slate-800/50 text-rose-400 border border-slate-100 dark:border-slate-700 hover:bg-rose-500 hover:text-white rounded-xl transition-all hover:border-transparent" (click)="delete(p)">
+                 <span class="material-icons text-[18px]">delete_outline</span>
+               </button>
+             </div>
+
+           </div>
+         </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Parameter Injection Modal -->
+  <div *ngIf="showForm" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+    <div class="bg-white dark:bg-slate-800 rounded-[2rem] p-8 max-w-lg w-full shadow-2xl border border-white/20 dark:border-slate-700 relative overflow-hidden">
+      
+      <div class="flex items-center justify-between mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
+        <div>
+           <h4 class="text-xl font-bold font-outfit text-slate-900 dark:text-white flex items-center gap-2">
+             <span class="material-icons text-amber-500">settings</span> {{ editingId ? 'Modify Logic Node' : 'Initialize Logic Node' }}
+           </h4>
+        </div>
+        <button class="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors focus:outline-none" (click)="closeForm()">
+          <span class="material-icons text-[18px]">close</span>
+        </button>
+      </div>
+      
+      <div class="space-y-5">
+        <div class="group">
+          <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1.5">Identifier *</label>
+          <input class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-amber-500 focus:ring-2 focus:ring-amber-500 transition-all font-medium text-slate-900 dark:text-white" [(ngModel)]="form.name" name="periodName" placeholder="ex: Fall Array '25" />
+        </div>
+        
+        <div class="group">
+          <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1.5">Logic Format *</label>
+          <select class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-amber-500 focus:ring-2 focus:ring-amber-500 transition-all font-medium text-slate-900 dark:text-white appearance-none" [(ngModel)]="form.periodType" name="periodType">
+            <option value="SEMESTER">Academic Semester (Primary Operations)</option>
+            <option value="EXAM_WEEK">Evaluation Threshold (Exam Week)</option>
+            <option value="HOLIDAY">Suspended Activity (Holiday)</option>
+            <option value="ORIENTATION">Onboarding Array (Orientation)</option>
+            <option value="OTHER">Auxiliary Matrix (Other)</option>
+          </select>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div class="group">
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1.5 flex items-center gap-1"><span class="material-icons text-[14px]">event_note</span> Start Date *</label>
+            <input class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-amber-500 focus:ring-2 focus:ring-amber-500 transition-all font-mono font-medium text-slate-900 dark:text-white" type="date" [(ngModel)]="form.startDate" name="startDate" />
+          </div>
+          <div class="group">
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1.5 flex items-center gap-1"><span class="material-icons text-[14px]">event_available</span> End Date *</label>
+            <input class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-amber-500 focus:ring-2 focus:ring-amber-500 transition-all font-mono font-medium text-slate-900 dark:text-white" type="date" [(ngModel)]="form.endDate" name="endDate" />
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-3 gap-4">
+          <div class="col-span-2 group">
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1.5">Academic Cycle Pattern *</label>
+            <input class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-amber-500 focus:ring-2 focus:ring-amber-500 transition-all font-mono font-medium text-slate-900 dark:text-white" [(ngModel)]="form.academicYear" name="academicYear" placeholder="2025-2026" />
+          </div>
+          <div class="col-span-1 group">
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1.5">Visual Flag</label>
+            <div class="h-[46px] relative p-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-amber-500 focus-within:border-amber-500 transition-all">
+              <input class="w-full h-full border-0 p-0 m-0 bg-transparent cursor-pointer rounded-lg shadow-sm" type="color" [(ngModel)]="form.color" name="color" />
+            </div>
+          </div>
+        </div>
+        
+        <div class="group">
+          <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1.5">Payload Description</label>
+          <textarea class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-amber-500 focus:ring-2 focus:ring-amber-500 transition-all font-medium text-slate-900 dark:text-white resize-none" [(ngModel)]="form.description" name="description" rows="2" placeholder="Enter supplemental constraints..."></textarea>
+        </div>
+      </div>
+      
+      <div class="mt-8 pt-5 border-t border-slate-100 dark:border-slate-700 flex gap-3">
+        <button class="flex-1 py-3 px-4 rounded-xl font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors focus:outline-none" (click)="closeForm()">
+          Abort
+        </button>
+        <button class="flex-[2] relative group inline-flex items-center justify-center py-3 px-4 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-0.5 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none rounded-xl overflow-hidden" (click)="save()" [disabled]="saving">
+          <div class="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-500 shadow-md shadow-amber-500/20 transition-all duration-300 group-hover:shadow-amber-500/40 z-0"></div>
+          <span class="relative z-10 flex items-center">
+            <svg *ngIf="saving" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            <span class="material-icons text-[18px] mr-1.5" *ngIf="!saving">terminal</span>
+            {{ saving ? 'COMPILING...' : editingId ? 'COMMIT OVERRIDE' : 'INITIALIZE NODE' }}
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demolish Modal -->
+  <div *ngIf="confirmDelete" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div class="bg-white dark:bg-slate-800 rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-rose-100 dark:border-rose-900/50 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-32 h-32 bg-rose-500/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2"></div>
+      
+      <div class="flex items-center gap-4 mb-6 relative z-10">
+        <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <span class="material-icons">delete_sweep</span>
+        </div>
+        <h4 class="text-xl font-bold font-outfit text-slate-900 dark:text-white">Purge Timeline Module</h4>
+      </div>
+      
+      <p class="text-slate-600 dark:text-slate-300 font-medium mb-8 relative z-10 leading-relaxed">
+        Warning: You are requesting to purge <strong class="text-rose-600 dark:text-rose-400">{{ confirmDelete.name }}</strong> from the master academic timeline. Associated parameters will be eradicated.
+      </p>
+      
+      <div class="flex gap-3 relative z-10">
+        <button class="flex-1 py-3 px-4 rounded-xl font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors focus:outline-none" (click)="confirmDelete=null">
+          Abort
+        </button>
+        <button class="flex-1 py-3 px-4 rounded-xl font-bold text-white bg-rose-500 hover:bg-rose-600 shadow-lg shadow-rose-500/30 transition-all hover:-translate-y-0.5 focus:outline-none" (click)="confirmDeleteAction()">
+          Acknowledge Purge
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

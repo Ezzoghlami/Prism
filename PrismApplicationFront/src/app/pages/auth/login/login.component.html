@@ -1,0 +1,435 @@
+<div class="min-h-screen relative flex items-center justify-center font-inter overflow-hidden bg-[#f8fafc]">
+
+  <!-- Animated Background -->
+  <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+    <div
+      class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-400/20 blur-[120px] mix-blend-multiply animate-pulse">
+    </div>
+    <div
+      class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-blue-400/20 blur-[150px] mix-blend-multiply animate-pulse"
+      style="animation-delay: 2s;"></div>
+    <div
+      class="absolute top-[20%] right-[10%] w-[30%] h-[30%] rounded-full bg-violet-400/20 blur-[100px] mix-blend-multiply animate-pulse"
+      style="animation-delay: 4s;"></div>
+  </div>
+
+  <div class="relative z-10 w-full max-w-6xl p-6 flex flex-col lg:flex-row items-center gap-16">
+
+    <!-- Left Hero -->
+    <div class="w-full lg:w-1/2 text-slate-900">
+      <div
+        class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/60 border border-slate-200/60 backdrop-blur-md mb-8 shadow-sm">
+        <img src="favicon.ico" class="h-6 w-6 object-contain" alt="PRISM Logo">
+        <span class="text-sm font-bold tracking-widest uppercase text-slate-700">PRISM Platform</span>
+      </div>
+
+      <h1 class="text-5xl lg:text-7xl font-extrabold leading-tight mb-6 tracking-tight text-slate-900">
+        <span
+          class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600">Next-Gen</span>
+        <br />
+        Academic Experience.
+      </h1>
+
+      <p class="text-lg lg:text-xl text-slate-600 max-w-lg leading-relaxed font-light mb-10">
+        Log in to your personal workspace to manage courses, view results, and steer your academic journey with
+        intelligent insights.
+      </p>
+
+      <div class="flex items-center gap-6">
+        <div class="flex -space-x-4">
+          <div *ngFor="let i of [1,2,3]"
+            class="h-12 w-12 rounded-full border-2 border-[#f8fafc] bg-white flex items-center justify-center text-slate-400 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <div
+            class="h-12 w-12 rounded-full border-2 border-[#f8fafc] bg-indigo-500 flex items-center justify-center text-xs font-bold text-white shadow-inner">
+            +2k</div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1 text-amber-400 mb-1">
+            <svg *ngFor="let _ of [1,2,3,4,5]" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+              viewBox="0 0 24 24" fill="currentColor">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+              </polygon>
+            </svg>
+          </div>
+          <span class="text-sm font-medium text-slate-600">Trusted by <span
+              class="text-slate-900 font-bold">2,500+</span> students</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Login Card -->
+    <div class="w-full lg:w-1/2 max-w-md">
+      <div
+        class="p-8 sm:p-10 bg-white/80 backdrop-blur-2xl border border-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] relative overflow-hidden">
+
+        <div class="absolute -top-10 -right-10 w-40 h-40 bg-indigo-500/10 blur-3xl rounded-full"></div>
+        <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-500/10 blur-3xl rounded-full"></div>
+
+        <div class="relative z-10">
+
+          <!-- Tab Switcher -->
+          <div *ngIf="activeTab !== 'face'" class="flex mb-8 bg-slate-100 rounded-2xl p-1 gap-1">
+            <button type="button"
+              (click)="activeTab = 'classic'; errorMsg = ''; infoMsg = ''"
+              [class]="activeTab === 'classic'
+                ? 'flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-slate-900 shadow-sm transition-all'
+                : 'flex-1 py-2.5 text-sm font-medium rounded-xl text-slate-500 hover:text-slate-700 transition-all'">
+              Individual
+            </button>
+            <button type="button"
+              (click)="activeTab = 'company'; errorMsg = ''; infoMsg = ''"
+              [class]="activeTab === 'company'
+                ? 'flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-slate-900 shadow-sm transition-all'
+                : 'flex-1 py-2.5 text-sm font-medium rounded-xl text-slate-500 hover:text-slate-700 transition-all'">
+              Company
+            </button>
+          </div>
+
+          <!-- ===== VUE CLASSIC ===== -->
+          <ng-container *ngIf="activeTab === 'classic'">
+
+            <div class="mb-10 text-center">
+              <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Welcome Back</h2>
+              <p class="text-sm text-slate-500">Enter your credentials to access your platform</p>
+            </div>
+
+            <!-- Info message -->
+            <div *ngIf="infoMsg"
+              class="mb-5 p-4 bg-amber-50 border border-amber-100 text-amber-900 rounded-xl text-sm flex items-start gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" class="text-amber-500 flex-shrink-0 mt-0.5">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ infoMsg }}</span>
+            </div>
+
+            <!-- Error message -->
+            <div *ngIf="errorMsg"
+              class="mb-5 p-4 bg-red-50 border border-red-100 text-red-600 rounded-xl text-sm flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" class="text-red-500 flex-shrink-0">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+              {{ errorMsg }}
+            </div>
+
+            <form (ngSubmit)="login()" #loginForm="ngForm" class="space-y-6">
+
+              <!-- Email -->
+              <div>
+                <label for="email" class="block text-sm font-bold text-slate-700 mb-2">Institutional Email</label>
+                <div class="relative group">
+                  <div
+                    class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                      <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                  </div>
+                  <input type="email" id="email" name="email" [(ngModel)]="credentials.email" required
+                    class="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-xl text-slate-900
+                           placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                           transition-all outline-none shadow-sm"
+                    placeholder="name@university.edu">
+                </div>
+              </div>
+
+              <!-- Password -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label for="password" class="block text-sm font-bold text-slate-700">Password</label>
+                  <a routerLink="/forgot-password"
+                    class="text-sm font-bold text-indigo-600 hover:text-indigo-500 transition-colors">
+                    Forgot password?
+                  </a>
+                </div>
+                <div class="relative group">
+                  <div
+                    class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                  </div>
+                  <input [type]="showPassword ? 'text' : 'password'" id="password" name="password"
+                    [(ngModel)]="credentials.password" required
+                    class="w-full pl-11 pr-11 py-3.5 bg-white border border-slate-200 rounded-xl text-slate-900
+                           placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                           transition-all outline-none shadow-sm"
+                    placeholder="••••••••">
+                  <button type="button" (click)="showPassword = !showPassword"
+                    class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 transition-colors">
+                    <svg *ngIf="!showPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg *ngIf="showPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Remember me -->
+              <div class="flex items-center">
+                <input type="checkbox" id="remember" name="remember" [(ngModel)]="rememberMe"
+                  class="h-4 w-4 bg-white border-slate-300 rounded focus:ring-indigo-500 text-indigo-600 cursor-pointer">
+                <label for="remember" class="ml-3 block text-sm font-medium text-slate-600 cursor-pointer">
+                  Keep me logged in
+                </label>
+              </div>
+
+              <!-- Submit -->
+              <button type="submit" [disabled]="loading || !loginForm.valid"
+                class="w-full py-4 px-6 bg-gradient-to-r from-indigo-600 to-violet-600
+                       hover:from-indigo-700 hover:to-violet-700 text-white font-bold rounded-xl
+                       shadow-[0_10px_20px_-10px_rgba(79,70,229,0.5)]
+                       hover:shadow-[0_10px_25px_-5px_rgba(79,70,229,0.5)]
+                       transition-all duration-300 transform hover:-translate-y-0.5
+                       disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none
+                       group relative overflow-hidden mt-2">
+                <span class="relative z-10 flex items-center justify-center gap-2">
+                  <ng-container *ngIf="!loading">
+                    Sign In
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                      class="transform group-hover:translate-x-1 transition-transform">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </ng-container>
+                  <ng-container *ngIf="loading">
+                    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                      viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    Signing in...
+                  </ng-container>
+                </span>
+              </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="mt-8 flex items-center justify-center gap-4">
+              <div class="h-px bg-slate-200 flex-1"></div>
+              <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Or continue with</span>
+              <div class="h-px bg-slate-200 flex-1"></div>
+            </div>
+
+            <!-- OAuth + Face -->
+            <div class="mt-6 grid grid-cols-3 gap-4">
+
+              <!-- Google -->
+              <button type="button" (click)="loginWithGoogle()"
+                class="flex items-center justify-center py-3.5 bg-white border border-slate-200 rounded-xl
+                       hover:bg-slate-50 transition-colors group shadow-sm hover:shadow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                  class="group-hover:scale-110 group-active:scale-95 transition-transform">
+                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+                </svg>
+              </button>
+
+              <!-- GitHub -->
+              <button type="button" (click)="loginWithGithub()"
+                class="flex items-center justify-center py-3.5 bg-white border border-slate-200 rounded-xl
+                       hover:bg-slate-50 transition-colors group shadow-sm hover:shadow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"
+                  class="text-slate-700 group-hover:scale-110 group-active:scale-95 transition-transform">
+                  <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.379.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.416 22 12c0-5.523-4.477-10-10-10z">
+                  </path>
+                </svg>
+              </button>
+
+              <!-- Face Login -->
+              <button type="button" (click)="activeTab = 'face'"
+                class="flex items-center justify-center py-3.5 bg-white border border-slate-200 rounded-xl
+                       hover:bg-indigo-50 hover:border-indigo-200 transition-colors group shadow-sm hover:shadow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                  class="text-indigo-600 group-hover:scale-110 group-active:scale-95 transition-all">
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+                  <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+                  <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+                  <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+                  <path d="M9 9l-1 4"></path>
+                  <path d="M15 9l1 4"></path>
+                  <path d="M9 16h6"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Footer links -->
+            <div class="mt-8 pt-8 border-t border-slate-100 flex flex-col items-center gap-2 text-sm text-slate-500">
+              <p>Don't have an account?
+                <a routerLink="/register" class="font-bold text-indigo-600 hover:text-indigo-700 transition-colors">
+                  Create an Account
+                </a>
+              </p>
+              <p class="flex items-center gap-2">
+                Are you a company?
+                <a routerLink="/register-entreprise"
+                  class="font-bold text-orange-600 hover:text-orange-700 transition-colors">
+                  Register your company
+                </a>
+              </p>
+            </div>
+          </ng-container>
+
+          <!-- ===== VUE COMPANY ===== -->
+          <ng-container *ngIf="activeTab === 'company'">
+
+            <div class="mb-10 text-center">
+              <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Company Access</h2>
+              <p class="text-sm text-slate-500">Sign in to your company workspace</p>
+            </div>
+
+            <!-- Error message -->
+            <div *ngIf="errorMsg"
+              class="mb-5 p-4 bg-red-50 border border-red-100 text-red-600 rounded-xl text-sm flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" class="text-red-500 flex-shrink-0">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+              {{ errorMsg }}
+            </div>
+
+            <form (ngSubmit)="loginEntreprise()" #companyForm="ngForm" class="space-y-6">
+
+              <!-- Email -->
+              <div>
+                <label for="companyEmail" class="block text-sm font-bold text-slate-700 mb-2">Company Email</label>
+                <div class="relative group">
+                  <div
+                    class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                      <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                  </div>
+                  <input type="email" id="companyEmail" name="companyEmail"
+                    [(ngModel)]="companyCredentials.email" required
+                    class="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-xl text-slate-900
+                           placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                           transition-all outline-none shadow-sm"
+                    placeholder="contact@company.com">
+                </div>
+              </div>
+
+              <!-- Password -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label for="companyPassword" class="block text-sm font-bold text-slate-700">Password</label>
+                  <a routerLink="/forgot-password"
+                    class="text-sm font-bold text-indigo-600 hover:text-indigo-500 transition-colors">
+                    Forgot password?
+                  </a>
+                </div>
+                <div class="relative group">
+                  <div
+                    class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                  </div>
+                  <input [type]="showCompanyPassword ? 'text' : 'password'" id="companyPassword" name="companyPassword"
+                    [(ngModel)]="companyCredentials.password" required
+                    class="w-full pl-11 pr-11 py-3.5 bg-white border border-slate-200 rounded-xl text-slate-900
+                           placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                           transition-all outline-none shadow-sm"
+                    placeholder="••••••••">
+                  <button type="button" (click)="showCompanyPassword = !showCompanyPassword"
+                    class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 transition-colors">
+                    <svg *ngIf="!showCompanyPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg *ngIf="showCompanyPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Submit -->
+              <button type="submit" [disabled]="loading || !companyForm.valid"
+                class="w-full py-4 px-6 bg-gradient-to-r from-indigo-600 to-violet-600
+                       hover:from-indigo-700 hover:to-violet-700 text-white font-bold rounded-xl
+                       shadow-[0_10px_20px_-10px_rgba(79,70,229,0.5)]
+                       hover:shadow-[0_10px_25px_-5px_rgba(79,70,229,0.5)]
+                       transition-all duration-300 transform hover:-translate-y-0.5
+                       disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none
+                       group relative overflow-hidden mt-2">
+                <span class="relative z-10 flex items-center justify-center gap-2">
+                  <ng-container *ngIf="!loading">
+                    Sign In as Company
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                      class="transform group-hover:translate-x-1 transition-transform">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </ng-container>
+                  <ng-container *ngIf="loading">
+                    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                      viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    Signing in...
+                  </ng-container>
+                </span>
+              </button>
+            </form>
+
+            <div class="mt-8 pt-8 border-t border-slate-100 flex flex-col items-center gap-2 text-sm text-slate-500">
+              <p>Don't have a company account?
+                <a routerLink="/register-entreprise"
+                  class="font-bold text-indigo-600 hover:text-indigo-700 transition-colors">
+                  Register your company
+                </a>
+              </p>
+            </div>
+
+          </ng-container>
+
+          <!-- ===== VUE FACE LOGIN ===== -->
+          <ng-container *ngIf="activeTab === 'face'">
+            <app-face-login (back)="activeTab = 'classic'" (loginSuccess)="onFaceLoginSuccess($event)"></app-face-login>
+          </ng-container>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

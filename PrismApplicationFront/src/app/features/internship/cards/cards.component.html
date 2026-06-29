@@ -1,0 +1,233 @@
+<div class="w-full max-w-[1440px] mx-auto px-6 py-8">
+    <!-- Header with Filters -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Internship catalog</h1>
+            <p class="text-slate-500 mt-1">Discover and apply to the best internship opportunities.</p>
+        </div>
+ 
+        <div class="flex items-center gap-4">
+            <!-- Simple Filter (Admin) -->
+            <div *ngIf="simpleFilter" class="relative group min-w-[320px]">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </div>
+                <input type="text" 
+                       [(ngModel)]="entrepriseFilter" 
+                       (ngModelChange)="onSearchChange()"
+                       placeholder="Search by company name..."
+                       class="w-full pl-12 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none font-semibold text-slate-700 placeholder:text-slate-400 placeholder:font-medium">
+            </div>
+
+            <!-- Complex Filter (Student) -->
+            <div *ngIf="!simpleFilter" class="relative" #filterAnchor>
+                <button (click)="toggleFilterPanel($event)"
+                        class="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm hover:bg-slate-50 transition-all font-semibold text-slate-700"
+                        [class.ring-2]="filterPanelOpen"
+                        [class.ring-indigo-500]="filterPanelOpen">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                    Filters 
+                    <span *ngIf="hasActiveFilterValues" class="w-2 h-2 bg-indigo-600 rounded-full animate-pulse"></span>
+                </button>
+
+                <!-- Filter Popover -->
+                <div *ngIf="filterPanelOpen" 
+                     (click)="$event.stopPropagation()"
+                     class="absolute right-0 mt-3 w-80 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 p-6 animate-in fade-in zoom-in duration-200 origin-top-right">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-900">Refine search</h3>
+                        <button (click)="closeFilterPanel()" class="p-1 hover:bg-slate-100 rounded-lg transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Start date</label>
+                            <input type="date" [(ngModel)]="dateDebutFilter" 
+                                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Duration (months)</label>
+                            <input type="number" [(ngModel)]="dureeFilter" placeholder="e.g. 6"
+                                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Internship type</label>
+                            <select [(ngModel)]="typeFilter"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none appearance-none">
+                                <option value="">All types</option>
+                                <option *ngFor="let t of typesStage" [value]="t">{{ t }}</option>
+                            </select>
+                        </div>
+
+                        <div *ngIf="showCompanyFilter">
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Company name</label>
+                            <input type="text" [(ngModel)]="entrepriseFilter" placeholder="Search company..."
+                                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 mt-6 pt-6 border-t border-slate-100">
+                        <button (click)="resetFilters()" 
+                                class="flex-1 px-4 py-2 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+                            Clear
+                        </button>
+                        <button (click)="applyFilters()" 
+                                class="flex-1 px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-lg shadow-indigo-100 transition-colors">
+                            Apply
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Grid of Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Perspective wrapper for flip animation -->
+        <div *ngFor="let stage of stages" class="group [perspective:1000px]">
+            <!-- Flipping container -->
+            <div class="relative w-full h-full transition-transform duration-700 [transform-style:preserve-3d]"
+                 [class.[transform:rotateY(180deg)]]="stage['_flipped']">
+                 
+                <!-- FRONT FACE -->
+                <div class="relative w-full h-full [backface-visibility:hidden] flex flex-col bg-white rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+                    
+                    <!-- Card Header/Image Placeholder -->
+                    <div class="h-40 shrink-0 bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center p-6 text-white overflow-hidden relative">
+                        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
+                        <h3 class="text-2xl font-black text-center z-10 drop-shadow-sm line-clamp-2">
+                            {{ stage.entreprise?.nomE === 'Entreprise Partenaire' ? 'Partner company' : (stage.entreprise?.nomE || 'Partner company') }}
+                        </h3>
+                    </div>
+
+                    <div class="p-8 flex flex-col flex-auto">
+                        <!-- Status Badges -->
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span *ngIf="stage.idStageS" class="px-3 py-1 bg-emerald-50 text-emerald-600 text-[11px] font-black rounded-full uppercase tracking-wider border border-emerald-100">
+                                Internal
+                            </span>
+                            <span *ngIf="!stage.idStageS && stage.source" 
+                                  class="px-3 py-1 bg-blue-50 text-blue-600 text-[11px] font-black rounded-full uppercase tracking-wider border border-blue-100">
+                                {{ stage.source }}
+                            </span>
+                            <span class="px-3 py-1 bg-slate-50 text-slate-600 text-[11px] font-black rounded-full uppercase tracking-wider border border-slate-200">
+                                {{ stage.typeStage }}
+                            </span>
+                        </div>
+
+                        <h4 class="text-xl font-black text-slate-900 mb-3 leading-tight group-hover:text-indigo-600 transition-colors line-clamp-2">
+                            {{ stage.titreS }}
+                        </h4>   
+                            
+                        <div class="space-y-3 mb-6 text-slate-500 text-sm font-medium">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                </div>
+                                <span>{{ stage.lieuS || 'Tunisia' }}</span>
+                            </div>
+                        </div>
+
+                        <p class="text-sm text-slate-600 line-clamp-3 mb-8 flex-auto leading-relaxed">
+                            {{ stage.descriptionS === "Consultez l'offre sur Keejob pour plus de détails." ? "Check the listing on Keejob for more details." : (stage.descriptionS === "Accédez à l'offre complète sur LinkedIn pour plus de détails." ? "Access the full listing on LinkedIn for more details." : stage.descriptionS) }}
+                        </p>
+
+                        <!-- Actions -->
+                        <div class="flex items-center gap-4 mt-auto">
+                            <button (click)="stage['_flipped'] = true" 
+                                    class="group/btn shrink-0 flex items-center justify-center w-12 h-12 bg-slate-50 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 rounded-2xl transition-all border border-slate-100">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-transform group-hover/btn:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                            </button>
+                            
+                            <ng-container *ngIf="!hideApply">
+                                <a *ngIf="stage.idStageS && !appliedStageIds.has(stage.idStageS)" 
+                                   [routerLink]="['/student/internship/formulaire', stage.idStageS]"
+                                   class="flex-1 flex justify-center items-center gap-2 h-12 bg-indigo-600 text-white text-sm font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-md shadow-indigo-200">
+                                    Apply
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                                </a>
+                                
+                                <div *ngIf="stage.idStageS && appliedStageIds.has(stage.idStageS)" 
+                                   class="flex-1 flex justify-center items-center gap-2 h-12 bg-emerald-50 text-emerald-600 text-sm font-bold rounded-2xl border border-emerald-200 cursor-not-allowed shadow-sm">
+                                    Already applied
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                
+                                <a *ngIf="!stage.idStageS && stage.compRequisS" 
+                                   [href]="stage.compRequisS" target="_blank"
+                                   class="flex-1 flex justify-center items-center gap-2 h-12 bg-indigo-600 text-white text-sm font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-md shadow-indigo-200">
+                                    View listing
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                                </a>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BACK FACE -->
+                <div class="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] flex flex-col bg-slate-900 text-white rounded-[2rem] border border-slate-800 shadow-2xl overflow-hidden p-8">
+                    <!-- Header with modern back arrow -->
+                    <div class="flex items-center gap-4 mb-8">
+                        <button (click)="stage['_flipped'] = false" class="group/back w-10 h-10 shrink-0 flex items-center justify-center bg-white/5 hover:bg-white/10 border border-white/10 rounded-full transition-all shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 group-hover/back:text-white transition-transform group-hover/back:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        </button>
+                        <div>
+                            <h3 class="text-2xl font-black">Details</h3>
+                            <p class="text-indigo-400 text-sm font-medium mt-1">{{ stage.entreprise?.nomE === 'Entreprise Partenaire' ? 'Partner company' : (stage.entreprise?.nomE || 'Partner company') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex-auto overflow-y-auto pr-4 custom-scrollbar-dark space-y-8 pb-4">
+                        <div>
+                            <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Full description</h4>
+                            <p class="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{{ stage.descriptionS === "Consultez l'offre sur Keejob pour plus de détails." ? "Check the listing on Keejob for more details." : (stage.descriptionS === "Accédez à l'offre complète sur LinkedIn pour plus de détails." ? "Access the full listing on LinkedIn for more details." : stage.descriptionS) }}</p>
+                        </div>
+                        
+                        <div *ngIf="stage.compRequisS && stage.idStageS">
+                            <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Required skills</h4>
+                            <p class="text-sm text-slate-300 leading-relaxed">{{ stage.compRequisS }}</p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3">
+                            <div *ngIf="stage.dateDS || stage.dateFS" class="bg-white/5 px-3 py-2.5 rounded-xl border border-white/5 flex-auto">
+                                <h4 class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Period</h4>
+                                <div class="flex items-center gap-3 text-xs font-semibold text-white">
+                                    <div *ngIf="stage.dateDS" class="flex items-center gap-1.5">
+                                        <span class="text-slate-500 text-[10px] font-normal">From</span>
+                                        <span>{{ formatDate(stage.dateDS) | date:'dd/MM/yyyy' }}</span>
+                                    </div>
+                                    <div *ngIf="stage.dateFS" class="flex items-center gap-1.5">
+                                        <span class="text-slate-500 text-[10px] font-normal">To</span>
+                                        <span>{{ formatDate(stage.dateFS) | date:'dd/MM/yyyy' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div *ngIf="stage.dureeS" class="bg-white/5 px-4 py-2.5 rounded-xl border border-white/5 shrink-0 flex flex-col justify-center">
+                                <h4 class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 text-center">Duration</h4>
+                                <p class="text-xs font-bold text-white text-center">{{ stage.dureeS }} months</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="stages.length === 0" class="flex flex-col items-center justify-center py-20 text-center">
+        <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-4 text-slate-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900">No internships found</h3>
+        <p class="text-slate-500">Try adjusting your filters to see more results.</p>
+        <button (click)="resetFilters()" class="mt-4 text-indigo-600 font-bold hover:underline">
+            Reset filters
+        </button>
+    </div>
+</div>

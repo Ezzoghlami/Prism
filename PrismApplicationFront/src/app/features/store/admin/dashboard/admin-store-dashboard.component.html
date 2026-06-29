@@ -1,0 +1,165 @@
+<div class="space-y-6">
+  <div class="hero-shell">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <h1 class="text-3xl font-black text-slate-900 dark:text-white">Store Dashboard</h1>
+        <p class="text-slate-500 dark:text-slate-400">Professional overview of live traffic, sales performance, and store operations.</p>
+      </div>
+    </div>
+
+    <div class="filters-toolbar">
+      <div class="quick-filters">
+        <button (click)="applyQuickPreset('1d')" [class.is-active]="isPresetActive('1d')" class="filter-btn">1d</button>
+        <button (click)="applyQuickPreset('7d')" [class.is-active]="isPresetActive('7d')" class="filter-btn">7d</button>
+        <button (click)="applyQuickPreset('30d')" [class.is-active]="isPresetActive('30d')" class="filter-btn">30d</button>
+        <button (click)="applyQuickPreset('90d')" [class.is-active]="isPresetActive('90d')" class="filter-btn">90d</button>
+        <button (click)="applyQuickPreset('yesterday')" [class.is-active]="isPresetActive('yesterday')" class="filter-btn">Yesterday</button>
+      </div>
+      <div class="custom-range">
+        <input type="date" [(ngModel)]="fromDate" class="date-input" />
+        <span class="text-xs text-slate-400">to</span>
+        <input type="date" [(ngModel)]="toDate" class="date-input" />
+        <button (click)="applyCustomRange()" [class.is-active]="isPresetActive('custom')" class="filter-btn">Apply</button>
+      </div>
+    </div>
+
+    <div class="meta-row">
+      <span class="state-pill" [ngClass]="wsStateClass">{{ wsStateLabel }}</span>
+      <span *ngIf="realtimeUpdatedAt" class="meta-text">Realtime updated: {{ realtimeUpdatedAt | date:'shortTime' }}</span>
+      <span *ngIf="dashboardUpdatedAt" class="meta-text">Dashboard updated: {{ dashboardUpdatedAt | date:'shortTime' }}</span>
+    </div>
+  </div>
+
+  <p *ngIf="loading" class="text-slate-500">Loading dashboard...</p>
+  <p *ngIf="error" class="text-rose-500">{{ error }}</p>
+
+  <ng-container *ngIf="analytics as m">
+    <section class="space-y-3">
+      <h2 class="section-title">Active Range KPIs</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div class="kpi-card primary"><p class="kpi-label">Live Visitors</p><p class="kpi-value">{{ m.onlineVisitors }}</p></div>
+        <div class="kpi-card"><p class="kpi-label">Revenue</p><p class="kpi-value">{{ m.revenueToday | number:'1.2-2' }} TND</p></div>
+        <div class="kpi-card"><p class="kpi-label">Orders</p><p class="kpi-value">{{ m.ordersToday }}</p></div>
+        <div class="kpi-card"><p class="kpi-label">Conversion Rate</p><p class="kpi-value">{{ m.conversionRate | number:'1.0-2' }}%</p></div>
+      </div>
+    </section>
+  </ng-container>
+
+  <section class="space-y-3">
+    <h2 class="section-title">Realtime & Performance</h2>
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <div class="panel">
+        <h3 class="panel-title">Realtime Visitors Timeline</h3>
+        <div *ngIf="!analytics || !hasTimeline(analytics.liveVisitorsTimeline)" class="empty-panel">Waiting for visitor activity...</div>
+        <div class="chart-host" *ngIf="analytics && hasTimeline(analytics.liveVisitorsTimeline)">
+          <canvas #visitorsChart></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Sales / Revenue Timeline</h3>
+        <div *ngIf="!analytics || !hasTimeline(analytics.salesTimeline)" class="empty-panel">No revenue timeline data yet.</div>
+        <div class="chart-host" *ngIf="analytics && hasTimeline(analytics.salesTimeline)">
+          <canvas #salesChart></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Clients Online (Realtime)</h3>
+        <div *ngIf="liveOnlineClients.length === 0" class="empty-panel">No active clients in the last minute.</div>
+        <div *ngFor="let c of liveOnlineClients; trackBy: trackByClient" class="list-row">
+          <span class="truncate font-semibold">{{ c.userName }} ({{ c.userRole || 'USER' }})</span>
+          <span class="truncate text-right">{{ c.currentPath }}</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Top Viewed Products</h3>
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-slate-500">
+              <th class="py-2">Product</th>
+              <th class="py-2">Views</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of analytics?.topViewedProducts" class="border-t border-slate-100 dark:border-slate-800">
+              <td class="py-2 truncate max-w-[280px]">{{ p.productName || ('#' + p.productId) }}</td>
+              <td class="py-2 font-semibold">{{ p.views }}</td>
+            </tr>
+            <tr *ngIf="!analytics?.topViewedProducts || analytics?.topViewedProducts?.length === 0">
+              <td class="py-3 text-slate-500" colspan="2">No product views yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <ng-container *ngIf="overview as d">
+    <section class="space-y-3">
+      <h2 class="section-title">Operations Overview</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="kpi-card"><p class="kpi-label">Total Revenue</p><p class="kpi-value">{{ d.totalRevenue | number:'1.2-2' }} TND</p></div>
+        <div class="kpi-card"><p class="kpi-label">Revenue This Month</p><p class="kpi-value">{{ d.revenueThisMonth | number:'1.2-2' }} TND</p></div>
+        <div class="kpi-card"><p class="kpi-label">Total Orders</p><p class="kpi-value">{{ d.totalOrders }}</p></div>
+        <div class="kpi-card"><p class="kpi-label">Paid / Pending</p><p class="kpi-value">{{ d.paidOrders }} / {{ d.pendingOrders }}</p></div>
+        <div class="kpi-card"><p class="kpi-label">Cancelled / Refunded</p><p class="kpi-value">{{ d.cancelledOrRefundedOrders }}</p></div>
+        <div class="kpi-card"><p class="kpi-label">Average Order Value</p><p class="kpi-value">{{ d.averageOrderValue | number:'1.2-2' }} TND</p></div>
+        <div class="kpi-card"><p class="kpi-label">Products / Categories</p><p class="kpi-value">{{ d.totalProducts }} / {{ d.totalCategories }}</p></div>
+        <div class="kpi-card"><p class="kpi-label">Featured Products</p><p class="kpi-value">{{ d.featuredProducts }}</p></div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+      <div class="panel">
+        <h3 class="panel-title">Orders By Status</h3>
+        <div *ngFor="let row of d.ordersByStatus" class="bar-row">
+          <span>{{ row.label }}</span>
+          <div class="bar-track"><div class="bar-fill status" [style.width]="toBarWidth(row.value, d.totalOrders || 1)"></div></div>
+          <span>{{ row.value }}</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Top Selling Products</h3>
+        <div *ngFor="let p of d.topSellingProducts" class="list-row">
+          <span class="truncate font-semibold">{{ p.label }}</span>
+          <span>{{ p.quantity }} sold • {{ p.amount | number:'1.2-2' }} TND</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Top Categories By Sales</h3>
+        <div *ngFor="let c of d.topCategoriesBySales" class="list-row">
+          <span class="truncate font-semibold">{{ c.label }}</span>
+          <span>{{ c.quantity }} units • {{ c.amount | number:'1.2-2' }} TND</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Recent Orders</h3>
+        <div *ngFor="let o of d.recentOrders" class="list-row">
+          <span class="truncate">#{{ o.id }} - {{ o.customerName }}</span>
+          <span>{{ o.status }} • {{ o.total | number:'1.2-2' }} TND</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Recent Payments</h3>
+        <div *ngFor="let p of d.recentPayments" class="list-row">
+          <span class="truncate">#{{ p.id }} - {{ p.customerName }}</span>
+          <span>{{ p.status }} • {{ p.total | number:'1.2-2' }} TND</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Live Store Signals</h3>
+        <div *ngFor="let p of d.activePaths" class="list-row">
+          <span>{{ p.label }}</span>
+          <span>{{ p.value }}</span>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>

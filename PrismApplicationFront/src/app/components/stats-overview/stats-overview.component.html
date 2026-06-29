@@ -1,0 +1,68 @@
+<div class="stats-container animate-in fade-in duration-700">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    
+    <div *ngFor="let item of stats" class="stat-column" [ngClass]="'theme-' + item.color">
+      
+      <!-- Top Section: Chart -->
+      <div class="chart-card">
+        <div class="card-header">
+          <span>{{ item.title }}</span>
+        </div>
+        
+        <div class="visual-wrapper"> 
+          <!-- Bar Chart (Blue) -->
+          <svg *ngIf="item.chartType === 'bar'" viewBox="0 0 200 100" class="mini-chart">
+            <rect x="10" y="60" width="15" height="30" rx="3" class="chart-element-1" />
+            <rect x="35" y="40" width="15" height="50" rx="3" class="chart-element-2" />
+            <rect x="60" y="55" width="15" height="35" rx="3" class="chart-element-3" />
+            <rect x="85" y="30" width="15" height="60" rx="3" class="chart-element-4" />
+            <rect x="110" y="45" width="15" height="45" rx="3" class="chart-element-5" />
+            <rect x="135" y="20" width="15" height="70" rx="3" class="chart-element-6" />
+            <rect x="160" y="50" width="15" height="40" rx="3" class="chart-element-7" />
+          </svg>
+
+          <!-- Line Chart (Red) -->
+          <svg *ngIf="item.chartType === 'line'" viewBox="0 0 200 100" class="mini-chart no-fill">
+            <path d="M10,60 L40,40 L70,55 L100,25 L130,45 L160,20 L190,50" class="chart-line-main" />
+            <path d="M10,75 L40,65 L70,80 L100,55 L130,75 L160,60 L190,85" class="chart-line-secondary opacity-50" />
+          </svg>
+
+          <!-- Area Chart (Green) -->
+          <svg *ngIf="item.chartType === 'area'" viewBox="0 0 200 100" class="mini-chart">
+            <path d="M10,70 L40,60 L70,75 L100,45 L130,65 L160,35 L190,60 L190,100 L10,100 Z" class="chart-area" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Middle Section: Value -->
+      <div class="value-card">
+        <div class="accent-bar left"></div>
+        <div class="value-content">
+          <h3 class="big-number">{{ item.value }} {{ item.unit }}</h3>
+          <p class="small-label">{{ item.label }}</p>
+        </div>
+        <div class="accent-bar right"></div>
+      </div>
+
+      <!-- Bottom Section: Gauge -->
+      <div class="gauge-card">
+        <div class="gauge-header">Academic Indicator</div>
+        <div class="gauge-wrapper">
+          <svg viewBox="0 0 100 55" class="gauge-svg">
+            <path d="M10,50 A40,40 0 0,1 90,50" class="gauge-bg" />
+            <path d="M10,50 A40,40 0 0,1 90,50" class="gauge-fill" [style.stroke-dasharray]="(item.percentage * 1.25) + ', 125'" />
+          </svg>
+          <div class="gauge-center">
+            <span class="gauge-value text-slate-900">{{ item.percentage }}%</span>
+            <span class="gauge-title lowercase">{{ item.gaugeLabel }}</span>
+          </div>
+          <div class="gauge-markers">
+            <span class="marker">0</span>
+            <span class="marker">100</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

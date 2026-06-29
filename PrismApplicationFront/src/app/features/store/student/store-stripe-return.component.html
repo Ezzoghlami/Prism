@@ -1,0 +1,23 @@
+<div class="store-content max-w-xl mx-auto">
+  <div class="p-8 bg-white border border-slate-200 rounded-3xl space-y-4">
+    <h1 class="text-2xl font-black text-slate-900 dark:text-white font-outfit">
+      {{ mode === 'cancel' ? 'Payment cancelled' : 'Stripe payment' }}
+    </h1>
+    <p *ngIf="paymentMessage" class="text-sm text-emerald-600">{{ paymentMessage }}</p>
+    <p *ngIf="paymentError" class="text-sm text-rose-600">{{ paymentError }}</p>
+    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+      <a
+        [routerLink]="ordersLink"
+        class="inline-flex justify-center items-center px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700"
+      >
+        My Purchases
+      </a>
+      <a
+        [routerLink]="marketplaceLink"
+        class="inline-flex justify-center items-center px-5 py-3 rounded-xl border border-slate-200 font-bold text-sm hover:bg-slate-50"
+      >
+        Marketplace
+      </a>
+    </div>
+  </div>
+</div>

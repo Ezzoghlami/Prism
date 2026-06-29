@@ -1,0 +1,143 @@
+<div class="store-content max-w-6xl mx-auto text-slate-900 dark:text-slate-100">
+  <div class="header-section mb-6">
+    <div class="min-w-0 flex-1">
+      <h1 class="text-4xl font-black text-slate-900 dark:text-white mb-2 font-outfit tracking-tight">My Purchases</h1>
+      <p class="text-slate-500 dark:text-slate-400 font-medium">
+        Order history and payments.
+        <a [routerLink]="marketplaceLink" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Back to Marketplace</a>
+      </p>
+    </div>
+    <span class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 shrink-0">{{ stripeStatusText }}</span>
+  </div>
+
+  <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+    Pending orders are refreshed automatically every 20 seconds.
+  </p>
+
+  <p *ngIf="ordersLoading" class="text-sm text-slate-600 dark:text-slate-300 mb-4">Loading order history...</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+    <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950">
+      <p class="text-xs text-slate-500 dark:text-slate-400 uppercase">Total Orders</p>
+      <p class="text-2xl font-black text-slate-900 dark:text-white">{{ orders.length }}</p>
+    </div>
+    <div class="p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40">
+      <p class="text-xs text-emerald-600 dark:text-emerald-400 uppercase">Paid Orders</p>
+      <p class="text-2xl font-black text-emerald-700 dark:text-emerald-300">{{ paidOrdersCount }}</p>
+    </div>
+    <div class="p-3 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40">
+      <p class="text-xs text-indigo-600 dark:text-indigo-400 uppercase">Total Spent</p>
+      <p class="text-2xl font-black text-indigo-700 dark:text-indigo-300">{{ totalSpent | number:'1.2-2' }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+    <input
+      [(ngModel)]="purchaseSearch"
+      placeholder="Search by order id, city, email"
+      class="px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-xl md:col-span-2 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+    />
+    <select
+      [(ngModel)]="purchaseStatusFilter"
+      class="px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+    >
+      <option value="ALL">All statuses</option>
+      <option value="PENDING">PENDING</option>
+      <option value="PAID">PAID</option>
+      <option value="CANCELLED">CANCELLED</option>
+      <option value="REFUNDED">REFUNDED</option>
+    </select>
+  </div>
+
+  <p *ngIf="paymentMessage" class="text-sm text-emerald-600 dark:text-emerald-400 mb-2">{{ paymentMessage }}</p>
+  <p *ngIf="paymentError" class="text-sm text-rose-500 dark:text-rose-400 mb-2">{{ paymentError }}</p>
+
+  <div class="space-y-3 p-6 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-3xl">
+    <div
+      *ngFor="let order of filteredOrders; trackBy: trackByOrderId"
+      class="p-4 border border-slate-200 dark:border-slate-700 rounded-2xl flex flex-col gap-3"
+    >
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3 min-w-0">
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="font-bold text-slate-900 dark:text-white">Order #{{ order.id }}</p>
+            <span
+              class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border"
+              [ngClass]="statusBadgeClass(order.status)"
+            >
+              {{ order.status }}
+            </span>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 break-words">
+            Total: {{ order.total | number:'1.2-2' }} · {{ formatOrderWhen(order) }}
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="toggleOrderDetails(order.id)"
+          class="shrink-0 self-start px-3 py-1.5 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800"
+        >
+          {{ orderDetailsOpen[order.id] ? 'Hide details' : 'Show details' }}
+        </button>
+      </div>
+
+      <div
+        *ngIf="orderDetailsOpen[order.id]"
+        class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 space-y-2"
+      >
+        <p class="text-xs text-slate-600 dark:text-slate-300">
+          Delivery: {{ order.adresse || '-' }}, {{ order.city || '-' }} | Phone: {{ order.tel || '-' }}
+        </p>
+        <div *ngIf="order.items?.length; else emptyItems">
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Items</p>
+          <div class="space-y-1">
+            <p *ngFor="let item of order.items" class="text-sm text-slate-700 dark:text-slate-200">
+              {{ item.libelle }} x{{ item.quantite }} — {{ item.prix | number:'1.2-2' }}
+            </p>
+          </div>
+        </div>
+        <ng-template #emptyItems>
+          <p class="text-xs text-slate-400">No line details available.</p>
+        </ng-template>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          *ngIf="order.status === 'PENDING' && order.paymentMethod === 'STRIPE'"
+          type="button"
+          (click)="payWithStripe(order)"
+          class="px-3 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700"
+        >
+          Pay Stripe
+        </button>
+        <button
+          *ngIf="order.status === 'PENDING'"
+          type="button"
+          (click)="simulatePayment(order, true)"
+          class="px-3 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700"
+        >
+          Simulate Success
+        </button>
+        <button
+          *ngIf="order.status === 'PENDING'"
+          type="button"
+          (click)="simulatePayment(order, false)"
+          class="px-3 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700"
+        >
+          Simulate Fail
+        </button>
+        <button
+          *ngIf="order.status === 'PAID'"
+          type="button"
+          (click)="downloadInvoice(order)"
+          class="px-3 py-2 bg-slate-900 dark:bg-slate-100 dark:text-slate-900 text-white rounded-xl text-xs font-bold"
+        >
+          Download Invoice
+        </button>
+      </div>
+    </div>
+    <p *ngIf="!ordersLoading && filteredOrders.length === 0" class="text-sm text-slate-500 dark:text-slate-400">
+      No purchases match the selected filters.
+    </p>
+  </div>
+</div>

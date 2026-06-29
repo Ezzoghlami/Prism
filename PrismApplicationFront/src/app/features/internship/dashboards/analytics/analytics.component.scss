@@ -1,0 +1,42 @@
+analytics {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    width: 100%;
+
+    .bg-card {
+        background-color: var(--fuse-bg-card);
+    }
+
+    /* Premium shadows and rounded corners */
+    .shadow {
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.04), 0 4px 6px -4px rgb(0 0 0 / 0.04) !important;
+    }
+
+    .rounded-2xl {
+        border-radius: 1.25rem !important;
+    }
+
+    /* Summary Widgets */
+    .bg-indigo-50 { background-color: #eef2ff; }
+    .bg-emerald-50 { background-color: #ecfdf5; }
+    .bg-rose-50 { background-color: #fff1f2; }
+    .bg-amber-50 { background-color: #fffbeb; }
+
+    .text-indigo-500 { color: #6366f1; }
+    .text-emerald-500 { color: #10b981; }
+    .text-rose-500 { color: #f43f5e; }
+    .text-amber-500 { color: #f59e0b; }
+
+    /* Chart containers */
+    apx-chart {
+        min-height: 400px;
+    }
+
+    /* Custom hover transition for buttons */
+    .transition-colors {
+        transition-property: background-color, border-color, color, fill, stroke;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        transition-duration: 150ms;
+    }
+}

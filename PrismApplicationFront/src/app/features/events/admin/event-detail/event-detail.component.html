@@ -1,0 +1,228 @@
+<div class="max-w-5xl mx-auto pb-20 animate-in fade-in slide-in-from-bottom-8 duration-700">
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="py-20 flex flex-col items-center gap-6">
+    <div class="h-12 w-12 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
+    <span class="text-slate-400 font-bold uppercase text-sm tracking-widest">Loading Event Details...</span>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !event" class="py-20 flex flex-col items-center gap-6 text-center">
+    <div class="h-16 w-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </div>
+    <h3 class="text-xl font-bold text-slate-800">{{ errorMessage }}</h3>
+    <button (click)="goBack()" class="px-6 py-2 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all">Go Back</button>
+  </div>
+
+  <ng-container *ngIf="!isLoading && event">
+    <!-- Main Cohesive Container -->
+    <div class="bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-[3rem] shadow-2xl overflow-hidden relative">
+
+      <!-- Hero Section -->
+      <div class="relative h-[480px] w-full overflow-hidden">
+        <img
+          [src]="event.imageUrl || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200'"
+          class="w-full h-full object-cover transition-all duration-1000" [alt]="event.title">
+
+        <!-- Cinematic Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-slate-950/20"></div>
+
+        <!-- Top Header Info -->
+        <div class="absolute top-10 left-10 right-10 flex justify-between items-start">
+           <button (click)="goBack()" class="h-12 w-12 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all border border-white/20">
+             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+           </button>
+           
+           <div class="flex items-center gap-3">
+             <div *ngIf="!isFutureEvent()" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-[0.2em] shadow-2xl backdrop-blur-xl border border-slate-500/30 bg-slate-700/50 text-slate-300">
+               Event Ended
+             </div>
+             <div class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-[0.2em] shadow-2xl backdrop-blur-xl border border-emerald-400/30 bg-emerald-50/20 text-emerald-300">
+               {{ event.status }}
+             </div>
+           </div>
+        </div>
+
+        <!-- Integrated Title & Metadata -->
+        <div class="absolute bottom-12 left-12 right-12 space-y-6">
+          <div class="flex gap-4">
+             <span class="px-4 py-1.5 bg-indigo-600 rounded-lg text-[10px] font-black text-white uppercase tracking-widest">{{ event.type }}</span>
+             <span class="px-4 py-1.5 bg-slate-800/80 backdrop-blur-md border border-slate-700/50 rounded-lg text-[10px] font-black text-white uppercase tracking-widest">{{ event.eventEnvironment }}</span>
+          </div>
+          <h1 class="text-5xl md:text-6xl font-black font-outfit text-white leading-tight drop-shadow-2xl max-w-4xl">{{ event.title }}</h1>
+          
+          <!-- Hero Metadata Row -->
+          <div class="flex flex-wrap items-center gap-8 mt-4">
+            <div class="flex items-center gap-3">
+               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-400"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+               <span class="text-sm font-bold text-slate-200">{{ formatDate(event.eventDate) }}</span>
+            </div>
+            <div class="flex items-center gap-3">
+               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-400"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+               <span class="text-sm font-bold text-slate-200">
+                 {{ event.eventEnvironment === 'INDOOR' ? (assignedRoomsNames || 'Rooms Pending') : (event.location || event.establishmentName) }}
+               </span>
+            </div>
+            <div class="flex items-center gap-3" *ngIf="event.isPaid">
+               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+               <span class="text-sm font-bold text-emerald-400">{{ event.pricePerTicket }} TND</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Body -->
+      <div class="p-16 space-y-16">
+        
+        <!-- 1. Event Specifications -->
+        <div class="pb-16 border-b border-slate-100 dark:border-slate-800">
+          <h3 class="text-xs font-black text-indigo-600 uppercase tracking-[0.4em] mb-10">Event Specifications</h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
+            
+            <div class="space-y-1">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Event ID</span>
+              <span class="text-sm font-bold text-slate-900 dark:text-white">#{{ event.idEvent }}</span>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Event Date</span>
+              <span class="text-sm font-bold text-indigo-600">{{ formatDate(event.eventDate) }}</span>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Visibility</span>
+              <span class="text-sm font-bold text-slate-900 dark:text-white">{{ event.visibility }}</span>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Establishment</span>
+              <span class="text-sm font-bold text-slate-900 dark:text-white">{{ event.establishmentName }}</span>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Location / Rooms</span>
+              <span class="text-sm font-bold text-slate-900 dark:text-white">
+                {{ event.eventEnvironment === 'INDOOR' ? (assignedRoomsNames || 'No rooms assigned') : (event.location || '—') }}
+              </span>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Pricing</span>
+              <span class="text-sm font-bold" [class.text-emerald-600]="event.isPaid">{{ event.isPaid ? event.pricePerTicket + ' TND' : 'Free Entry' }}</span>
+            </div>
+
+            <div class="space-y-1" *ngIf="event.isPaid">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Max Tickets</span>
+              <span class="text-sm font-bold text-slate-900 dark:text-white">{{ event.maxTickets || 'Unlimited' }}</span>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Meeting Link</span>
+              <a *ngIf="event.meetingLink" [href]="event.meetingLink" target="_blank" class="text-sm font-bold text-indigo-600 hover:underline truncate block max-w-[200px]">{{ event.meetingLink }}</a>
+              <span *ngIf="!event.meetingLink" class="text-sm font-bold text-slate-400">—</span>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Created At</span>
+              <span class="text-sm font-bold text-slate-900 dark:text-white">{{ formatDate(event.createdAt) }}</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 2. Description and Capacity -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+          
+          <!-- Left Content: Description -->
+          <div class="space-y-10">
+            <div class="space-y-6">
+              <h3 class="text-xs font-black text-indigo-600 uppercase tracking-[0.4em]">Description</h3>
+              <p class="text-slate-600 dark:text-slate-400 font-medium leading-[2] text-lg whitespace-pre-line">
+                 {{ event.description || 'No detailed description available.' }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Content: Capacity -->
+          <div class="space-y-12 p-12 bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] border border-slate-100 dark:border-slate-800 shadow-sm">
+            <h3 class="text-xs font-black text-indigo-600 uppercase tracking-[0.4em]">Live Capacity</h3>
+            
+            <!-- Participants Progress -->
+            <div class="space-y-5">
+              <div class="flex justify-between items-end">
+                <span class="text-xs font-black text-slate-400 uppercase tracking-widest">Participants</span>
+                <span class="text-2xl font-black text-slate-900 dark:text-white">{{ event.acceptedParticipants }} <span class="text-sm text-slate-400">/ {{ event.maxParticipants }}</span></span>
+              </div>
+              <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-4 overflow-hidden shadow-inner">
+                <div class="bg-indigo-600 h-full rounded-full transition-all duration-1000 shadow-lg" [style.width.%]="event.maxParticipants > 0 ? (event.acceptedParticipants / event.maxParticipants * 100) : 0"></div>
+              </div>
+            </div>
+
+            <!-- Hosts Progress -->
+            <div class="space-y-5" *ngIf="event.maxHosts && event.maxHosts > 0">
+              <div class="flex justify-between items-end">
+                <span class="text-xs font-black text-slate-400 uppercase tracking-widest">Hosts</span>
+                <span class="text-2xl font-black text-slate-900 dark:text-white">{{ event.acceptedHosts }} <span class="text-sm text-slate-400">/ {{ event.maxHosts }}</span></span>
+              </div>
+              <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-4 overflow-hidden shadow-inner">
+                <div class="bg-emerald-500 h-full rounded-full transition-all duration-1000 shadow-lg" [style.width.%]="event.maxHosts > 0 ? (event.acceptedHosts / event.maxHosts * 100) : 0"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sticky Action Bar -->
+      <div class="sticky bottom-0 border-t border-slate-100 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl p-8 flex items-center justify-between">
+         <div class="flex items-center gap-4 text-slate-400">
+           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+           <span class="text-sm font-bold">Admin Management Console</span>
+         </div>
+         
+         <div class="flex items-center gap-4 relative">
+            <!-- Share Button -->
+            <button (click)="toggleShareMenu()" class="px-8 py-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-bold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all shadow-sm flex items-center gap-3 active:scale-95 text-xs uppercase tracking-widest">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+              Share
+            </button>
+
+            <!-- Share Dropdown -->
+            <div *ngIf="showShareMenu" class="absolute right-full mr-4 bottom-0 w-48 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-right-2 duration-200">
+              <div class="p-2 space-y-1">
+                <button (click)="share('facebook')" class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl transition-all">
+                  <svg class="text-blue-600" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                  Facebook Feed
+                </button>
+                <button (click)="share('messenger')" class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl transition-all">
+                  <svg class="text-blue-500" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.13 2 11.23c0 2.9 1.45 5.48 3.73 7.15V22l3.41-1.87c.92.26 1.91.4 2.94.4 5.52 0 10-4.13 10-9.23S17.52 2 12 2zm1.08 12.38-2.61-2.78-5.11 2.78 5.61-5.97 2.67 2.78 5.06-2.78-5.62 5.97z"/></svg>
+                  Messenger
+                </button>
+                <button (click)="share('linkedin')" class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl transition-all">
+                  <svg class="text-blue-700" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+                  LinkedIn
+                </button>
+                <button (click)="share('whatsapp')" class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl transition-all">
+                  <svg class="text-emerald-500" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.414 0 .018 5.396.015 12.03c0 2.123.551 4.197 1.594 6.033L0 24l6.105-1.602a11.81 11.81 0 005.937 1.598h.005c6.632 0 12.028-5.397 12.031-12.03a11.8 11.8 0 00-3.528-8.497z"/></svg>
+                  WhatsApp
+                </button>
+                <div class="h-px bg-slate-100 dark:bg-slate-800 my-1 mx-2"></div>
+                <button (click)="copyLink()" class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl transition-all">
+                  <svg class="text-slate-500" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  Copy Admin Link
+                </button>
+              </div>
+            </div>
+
+           <button (click)="goEdit()" class="px-10 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all shadow-xl shadow-indigo-100 dark:shadow-none active:scale-95 text-xs uppercase tracking-widest flex items-center gap-3">
+             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+             Edit Event
+           </button>
+         </div>
+      </div>
+      
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,11 @@
+# Windows-friendly RAG stack.
+# ChromaDB was replaced by lms-rag-report/vector_store.py to avoid compiling
+# chroma-hnswlib with Microsoft C++ Build Tools on Windows.
+fastapi==0.115.0
+uvicorn==0.30.0
+sentence-transformers==3.0.1
+pymysql==1.1.1
+sqlalchemy==2.0.32
+python-dotenv==1.0.1
+requests==2.32.3
+pydantic==2.8.0

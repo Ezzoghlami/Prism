@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+.panel {
+  @apply p-4 rounded-2xl border border-slate-200 bg-white dark:bg-slate-950 dark:border-slate-700;
+}
+
+.stat-card {
+  @apply p-3 rounded-xl border border-slate-200 bg-white dark:bg-slate-950 dark:border-slate-700;
+}
+
+.stat-card p {
+  @apply text-xs uppercase text-slate-500;
+}
+
+.stat-card strong {
+  @apply text-xl font-black;
+}
+
+.field {
+  @apply px-3 py-2 border border-slate-200 rounded-xl bg-white dark:bg-slate-950 dark:border-slate-700;
+}
+
+.badge {
+  @apply px-2 py-1 rounded-lg text-[11px] font-bold;
+}
+
+.btn-primary,
+.btn-lite,
+.btn-emerald,
+.btn-rose,
+.pager-btn {
+  @apply px-3 py-1 rounded-lg text-xs font-bold border border-transparent;
+}
+
+.btn-primary {
+  @apply bg-indigo-600 text-white;
+}
+
+.btn-lite,
+.pager-btn {
+  @apply bg-white text-slate-700 border-slate-200;
+}
+
+.btn-emerald {
+  @apply bg-emerald-100 text-emerald-700;
+}
+
+.btn-rose {
+  @apply bg-rose-100 text-rose-700;
+}

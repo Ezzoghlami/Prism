@@ -1,0 +1,99 @@
+:host {
+  display: block;
+}
+
+.panel,
+.detail-card {
+  @apply p-4 rounded-2xl border border-slate-200 bg-white dark:bg-slate-950 dark:border-slate-700;
+}
+
+.field {
+  @apply px-3 py-2 border border-slate-200 rounded-xl bg-white dark:bg-slate-950 dark:border-slate-700;
+}
+
+.badge {
+  @apply px-2 py-1 rounded-lg text-[11px] font-bold;
+}
+
+.btn-primary,
+.btn-lite,
+.btn-emerald,
+.btn-amber,
+.btn-rose,
+.btn-slate,
+.pager-btn {
+  @apply px-3 py-1 rounded-lg text-xs font-bold border border-transparent;
+}
+
+.btn-primary {
+  @apply bg-indigo-600 text-white;
+}
+
+.btn-lite,
+.pager-btn {
+  @apply bg-white text-slate-700 border-slate-200;
+}
+
+.btn-emerald {
+  @apply bg-emerald-100 text-emerald-700;
+}
+
+.btn-amber {
+  @apply bg-amber-100 text-amber-700;
+}
+
+.btn-rose {
+  @apply bg-rose-100 text-rose-700;
+}
+
+.btn-slate {
+  @apply bg-slate-100 text-slate-700;
+}
+
+.detail-title {
+  @apply text-xs uppercase tracking-wide text-slate-500 font-bold mb-2;
+}
+
+.loading-fade,
+.content-fade {
+  animation: fadeInSoft 180ms ease-out;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  animation: spin 0.9s linear infinite;
+}
+
+.spinner-track {
+  fill: none;
+  stroke: #cbd5e1;
+  stroke-width: 3;
+}
+
+.spinner-head {
+  fill: none;
+  stroke: #4f46e5;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

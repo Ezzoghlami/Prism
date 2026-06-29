@@ -1,0 +1,71 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Git ###
+.git/
+.git_broken/
+### Log files ###
+*.log
+
+### Maven ###
+*.jar
+*.war
+*.ear
+
+### Environment ###
+.env
+*.local.properties
+application-local.properties
+
+### Uploads & Tokens ###
+uploads/
+tokens/
+.codex-tmp/
+
+### ChromaDB ###
+lms-rag-report/chroma_data/
+
+### Maven output ###
+maven_output.txt
+# Python cache
+__pycache__/
+*.pyc
+
+# Chroma DB
+chroma_db/
+*.bin
+*.sqlite3
+.venv/
+lms-rag-report/.venv/
+**/.venv/

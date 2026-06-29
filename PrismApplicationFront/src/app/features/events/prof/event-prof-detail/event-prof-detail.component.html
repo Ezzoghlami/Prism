@@ -1,0 +1,235 @@
+<div class="max-w-5xl mx-auto pb-20 animate-in fade-in slide-in-from-bottom-8 duration-700">
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="py-20 flex flex-col items-center gap-6">
+    <div class="h-12 w-12 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
+    <span class="text-slate-400 font-bold uppercase text-sm tracking-widest">Loading Event Details...</span>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !event" class="py-20 flex flex-col items-center gap-6 text-center">
+    <div class="h-16 w-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </div>
+    <h3 class="text-xl font-bold text-slate-800">{{ errorMessage }}</h3>
+    <button (click)="goBack()" class="px-6 py-2 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all">Go Back</button>
+  </div>
+
+  <ng-container *ngIf="!isLoading && event">
+    <!-- Main High-End Container -->
+    <div class="bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-[3rem] shadow-2xl overflow-hidden relative">
+
+      <!-- Hero Section -->
+      <div class="relative h-[480px] w-full overflow-hidden">
+        <img
+          [src]="event.imageUrl || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200'"
+          class="w-full h-full object-cover transition-all duration-1000" [alt]="event.title">
+
+        <!-- Cinematic Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-slate-950/20"></div>
+
+        <!-- Top Header Info -->
+        <div class="absolute top-10 left-10 right-10 flex justify-between items-start">
+           <button (click)="goBack()" class="h-12 w-12 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all border border-white/20">
+             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+           </button>
+           
+           <div class="flex items-center gap-3">
+             <!-- Past event badge -->
+             <div *ngIf="!isFutureEvent()" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-[0.2em] shadow-2xl backdrop-blur-xl border border-slate-500/30 bg-slate-700/50 text-slate-300">
+               Event Ended
+             </div>
+             <div class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-[0.2em] shadow-2xl backdrop-blur-xl border border-emerald-400/30 bg-emerald-500/20 text-emerald-300">
+              {{ event.status }}
+            </div>
+           </div>
+        </div>
+
+        <!-- Integrated Title & Context Group -->
+        <div class="absolute bottom-12 left-12 right-12 space-y-6">
+          <div class="flex gap-4">
+             <span class="px-4 py-1.5 bg-indigo-600 rounded-lg text-[10px] font-black text-white uppercase tracking-widest">{{ event.type }}</span>
+             <span class="px-4 py-1.5 bg-slate-800/80 backdrop-blur-md border border-slate-700/50 rounded-lg text-[10px] font-black text-white uppercase tracking-widest">{{ event.eventEnvironment }}</span>
+          </div>
+          <h1 class="text-5xl md:text-6xl font-black font-outfit text-white leading-tight drop-shadow-2xl max-w-4xl">{{ event.title }}</h1>
+          
+          <div class="flex flex-wrap items-center gap-8 mt-4">
+             <div class="flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-400"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span class="text-sm font-bold text-slate-200">{{ formatDate(event.eventDate) }}</span>
+             </div>
+             <div class="flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-400"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span class="text-sm font-bold text-slate-200">{{ event.location || event.establishmentName }}</span>
+             </div>
+             <div class="flex items-center gap-3" *ngIf="event.isPaid">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <span class="text-sm font-bold text-emerald-400">{{ event.pricePerTicket }} TND</span>
+             </div>
+             <div class="flex items-center gap-3" *ngIf="!event.isPaid">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span class="text-sm font-bold text-emerald-400 uppercase tracking-widest">Free Entry</span>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Body -->
+      <div class="p-16 space-y-16">
+
+        <!-- Inline Error/Success Messages -->
+        <div *ngIf="errorMessage && event" class="p-4 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-2xl text-rose-600 dark:text-rose-400 font-bold text-sm">
+          {{ errorMessage }}
+        </div>
+        <div *ngIf="successMessage" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-2xl text-emerald-600 dark:text-emerald-400 font-bold text-sm flex items-center gap-3">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          {{ successMessage }}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-16">
+           
+           <!-- Main Info Column -->
+           <div class="lg:col-span-2 space-y-10">
+              <div class="space-y-6">
+                <h3 class="text-xs font-black text-indigo-600 uppercase tracking-[0.4em]">About the Event</h3>
+                <p class="text-slate-600 dark:text-slate-400 font-medium leading-[2] text-lg whitespace-pre-line">
+                   {{ event.description || 'No detailed description available for this event.' }}
+                </p>
+              </div>
+
+              <!-- Location/Link details -->
+              <div class="p-8 bg-slate-50 dark:bg-slate-900/50 rounded-[2rem] border border-slate-100 dark:border-slate-800 space-y-6">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.4em]">Access Details</h3>
+                
+                <div *ngIf="event.type === 'ONSITE'" class="flex items-start gap-4">
+                  <div class="h-10 w-10 mt-1 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 flex items-center justify-center text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Physical Location</h4>
+                    <p class="text-slate-500 font-medium mt-1">{{ event.location || 'To Be Announced' }}</p>
+                    <p class="text-xs text-slate-400 mt-1 uppercase tracking-widest font-bold">{{ event.establishmentName }}</p>
+                  </div>
+                </div>
+
+                <div *ngIf="event.type === 'ONLINE'" class="flex items-start gap-4">
+                  <div class="h-10 w-10 mt-1 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 flex items-center justify-center text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Virtual Link</h4>
+                    <a *ngIf="event.meetingLink" [href]="event.meetingLink" target="_blank" class="text-indigo-600 hover:text-indigo-700 font-bold mt-1 inline-block break-all underline underline-offset-4">
+                      {{ event.meetingLink }}
+                    </a>
+                    <p *ngIf="!event.meetingLink" class="text-slate-500 font-medium mt-1">Link will be provided closer to the event date</p>
+                  </div>
+                </div>
+              </div>
+           </div>
+           
+           <!-- Sidemenu / Stats Rack -->
+           <div class="space-y-10">
+              <div class="space-y-6">
+                <h3 class="text-xs font-black text-indigo-600 uppercase tracking-[0.4em]">Capacity Stats</h3>
+                <div class="space-y-6">
+                   <!-- Participants -->
+                   <div class="space-y-3">
+                      <div class="flex justify-between items-end">
+                        <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Participants</div>
+                        <div class="text-xl font-black text-slate-900 dark:text-white leading-none">
+                          {{ event.acceptedParticipants }} <span class="text-sm text-slate-400">/ {{ event.maxParticipants }}</span>
+                        </div>
+                      </div>
+                      <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                        <div class="bg-indigo-600 h-2.5 rounded-full" [style.width]="(event.acceptedParticipants / event.maxParticipants) * 100 + '%'"></div>
+                      </div>
+                   </div>
+
+                   <!-- Hosts -->
+                   <div class="space-y-3" *ngIf="event.maxHosts && event.maxHosts > 0">
+                      <div class="flex justify-between items-end">
+                        <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Hosts / Speakers</div>
+                        <div class="text-xl font-black text-slate-900 dark:text-white leading-none">
+                          {{ event.acceptedHosts }} <span class="text-sm text-slate-400">/ {{ event.maxHosts }}</span>
+                        </div>
+                      </div>
+                      <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                        <div class="bg-slate-800 dark:bg-slate-400 h-2.5 rounded-full" [style.width]="(event.acceptedHosts / (event.maxHosts || 1)) * 100 + '%'"></div>
+                      </div>
+                   </div>
+                </div>
+              </div>
+
+           </div>
+        </div>
+
+      </div>
+
+      <!-- Sticky Action Bar -->
+      <div class="sticky bottom-0 border-t border-slate-100 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl p-8 flex items-center justify-between">
+         <div class="flex items-center gap-4 text-slate-400 invisible">
+           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+           <div>
+             <div class="text-[10px] uppercase font-black tracking-widest mb-1">Published On</div>
+             <div class="text-sm font-bold text-slate-800 dark:text-slate-200">{{ formatDate(event.createdAt) }}</div>
+           </div>
+         </div>
+         
+         <!-- Conditional Action Buttons -->
+         <div class="flex items-center gap-4">
+           <!-- TARGETED Event (Pending Invite) -->
+           <ng-container *ngIf="event.participationStatus === 'PENDING' && isFutureEvent()">
+             <button 
+               (click)="respondToInvite('ACCEPTED')"
+               [disabled]="isAcceptDisabled"
+               class="px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-emerald-200 dark:shadow-none active:scale-95 text-sm uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed">
+               {{ isAcceptDisabled ? 'Capacity Filled' : 'Accept Invite' }}
+             </button>
+             <button 
+               (click)="respondToInvite('REJECTED')"
+               [disabled]="isRejectDisabled"
+               class="px-8 py-4 bg-rose-500 hover:bg-rose-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-rose-200 dark:shadow-none active:scale-95 text-sm uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed">
+               Refuse
+             </button>
+           </ng-container>
+
+           <!-- PUBLIC Event: "Request to Join" shown ONLY if not registered yet -->
+           <ng-container *ngIf="canShowJoinButton()">
+             <button 
+               (click)="registerForEvent()"
+               [disabled]="isRegistering"
+               class="px-12 py-5 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all shadow-xl shadow-indigo-200 dark:shadow-none active:scale-95 text-sm uppercase tracking-widest flex items-center gap-3 disabled:opacity-60">
+               <span *ngIf="!isRegistering">Request to Join</span>
+               <span *ngIf="isRegistering">Registering...</span>
+               <svg *ngIf="!isRegistering" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+               <div *ngIf="isRegistering" class="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+             </button>
+           </ng-container>
+
+           <!-- PUBLIC Event: Capacity Full (can't join) -->
+          <ng-container *ngIf="event.visibility === 'PUBLIC' && event.status === 'PUBLISHED' && !isAlreadyRegistered() && !event.invitedAsHost && !event.invitedAsParticipant && event.participationStatus !== 'PENDING' && event.participationStatus !== 'REJECTED' && isFutureEvent() && isCapacityFull()">
+             <div class="px-8 py-4 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-black rounded-2xl text-sm uppercase tracking-widest cursor-not-allowed">
+               Fully Booked
+             </div>
+           </ng-container>
+
+           <!-- Past event (can't join) -->
+           <ng-container *ngIf="!isAlreadyRegistered() && !isFutureEvent()">
+             <div class="px-8 py-4 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-black rounded-2xl text-sm uppercase tracking-widest cursor-not-allowed">
+               Event Ended
+             </div>
+           </ng-container>
+
+           <!-- Already Participating -->
+           <ng-container *ngIf="isAlreadyRegistered()">
+             <div class="px-8 py-4 bg-emerald-50 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 font-black rounded-2xl flex items-center gap-2 text-sm uppercase tracking-widest">
+               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+               Registered
+             </div>
+           </ng-container>
+         </div>
+      </div>
+      
+    </div>
+  </ng-container>
+</div>

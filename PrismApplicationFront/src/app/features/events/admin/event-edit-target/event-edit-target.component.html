@@ -1,0 +1,112 @@
+<div class="min-h-screen bg-slate-50/50 p-4 lg:p-8 font-inter">
+  <div class="max-w-7xl mx-auto space-y-8">
+    
+    <!-- common header with back button -->
+    <div class="flex items-center justify-between">
+      <div class="space-y-2">
+         <h1 class="text-3xl font-black text-slate-900 tracking-tight font-outfit">Audience Targeting</h1>
+         <p class="text-slate-500 font-medium font-outfit">Define rules and map invitations for this event.</p>
+      </div>
+      <button (click)="goBack()" class="px-6 py-3 bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 shadow-sm font-bold text-xs flex items-center gap-2 transition-all">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        Cancel & Return
+      </button>
+    </div>
+
+    <!-- Error/Success Messages -->
+    <div *ngIf="successMessage" class="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+       <span class="text-emerald-700 font-black text-xs uppercase tracking-widest">{{ successMessage }}</span>
+    </div>
+    <div *ngIf="errorMessage" class="p-4 bg-rose-50 rounded-2xl border border-rose-100 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+       <span class="text-rose-600 font-black text-xs uppercase tracking-widest">{{ errorMessage }}</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-in slide-in-from-bottom-8 duration-500">
+      
+      <!-- Left: Target Students -->
+      <div class="bg-white border border-slate-100 rounded-[2.5rem] p-8 shadow-sm space-y-8">
+        <div class="flex items-center gap-4">
+          <div class="h-12 w-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 shadow-sm shadow-indigo-100">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="19" cy="11" r="3"/></svg>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-lg font-outfit">Target Students</h3>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-widest">Select Department & Levels</p>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Department Dropdown -->
+          <div class="space-y-2">
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Limit to Department</label>
+            <div class="relative">
+              <select [(ngModel)]="selectedDepartmentId" (change)="onDepartmentChange()"
+                class="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-slate-800 font-bold focus:bg-white focus:ring-4 focus:ring-indigo-50 outline-none transition-all appearance-none cursor-pointer">
+                <option [ngValue]="null">All Departments</option>
+                <option *ngFor="let dept of departments" [ngValue]="dept.id">{{ dept.name }}</option>
+              </select>
+              <svg class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+
+          <!-- Levels Multi-select -->
+          <div class="space-y-4" *ngIf="selectedDepartmentId">
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Limit to Academic Levels</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" *ngFor="let lvl of levels" (click)="toggleLevel(lvl)"
+                [class]="'px-5 py-4 rounded-xl border-2 font-black text-sm transition-all flex items-center justify-between group ' + 
+                         (selectedLevelNames.includes(lvl) ? 'border-indigo-600 bg-indigo-50 text-indigo-600 shadow-lg shadow-indigo-100' : 'border-slate-50 bg-slate-50 text-slate-400 hover:border-slate-200')">
+                Level {{ lvl }}
+                <svg *ngIf="selectedLevelNames.includes(lvl)" class="animate-in zoom-in" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <p *ngIf="levels.length === 0" class="text-rose-500 text-[10px] font-black uppercase text-center py-4 bg-rose-50 rounded-xl border border-rose-100 animate-pulse">No levels found for this department!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Target Teachers -->
+      <div class="bg-white border border-slate-100 rounded-[2.5rem] p-8 shadow-sm space-y-8">
+        <div class="flex items-center gap-4">
+          <div class="h-12 w-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 shadow-sm shadow-emerald-100">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-lg font-outfit">Target Teachers</h3>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-widest">Select Courses to Find Faculty</p>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Limit to Course Instructors</label>
+          <div class="grid grid-cols-1 gap-3 max-h-[320px] overflow-y-auto pr-3 custom-scrollbar">
+            <button type="button" *ngFor="let course of courses" 
+              (click)="toggleCourse(course.id)"
+              [class]="'px-6 py-4 rounded-2xl border-2 font-black text-left transition-all flex items-center justify-between group ' + 
+                       (selectedCourseIds.includes(course.id) ? 'border-emerald-600 bg-emerald-50 text-emerald-600 shadow-lg shadow-emerald-100' : 'border-slate-50 bg-slate-50 text-slate-400 hover:border-slate-200')">
+              <div>
+                <div class="text-sm tracking-tight">{{ course.name }}</div>
+                <div class="text-[9px] opacity-60 font-medium tracking-widest mt-0.5">{{ course.code }}</div>
+              </div>
+              <svg *ngIf="selectedCourseIds.includes(course.id)" class="animate-in zoom-in" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+          <p *ngIf="courses.length === 0" class="text-rose-500 text-[10px] font-black uppercase text-center py-6 bg-rose-50 rounded-xl border border-rose-100 animate-pulse">No courses found for this establishment!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions Footer -->
+    <div class="flex items-center justify-center py-10">
+      <button (click)="generatePreview()" [disabled]="!canGeneratePreview || isSaving" 
+        class="px-16 py-6 bg-indigo-600 text-white rounded-[2rem] font-black uppercase tracking-[0.2em] text-[10px] hover:bg-emerald-600 hover:scale-105 active:scale-95 transition-all shadow-2xl shadow-indigo-500/30 flex items-center gap-4 disabled:opacity-30 disabled:scale-100 disabled:bg-slate-700 disabled:cursor-not-allowed">
+        <span *ngIf="!isSaving">Generate & View Invites</span>
+        <div *ngIf="isSaving" class="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+        <svg *ngIf="!isSaving" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="translate-x-1"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+
+  </div>
+</div>

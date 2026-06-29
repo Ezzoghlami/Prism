@@ -1,0 +1,734 @@
+<div class="space-y-6 animate-in fade-in duration-500 pb-12">
+
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 font-outfit tracking-tight">
+        {{ isEditMode ? 'Edit Event' : (step === 1 ? 'Create New Event' : (step === 2 ? 'Select Rooms' : (step === 3 ? 'Target Audience' : 'Review Invitations'))) }}
+      </h1>
+      <p class="text-slate-400 text-sm font-medium mt-0.5">
+        {{ isEditMode ? 'Step 1: Update event details' : (step === 1 ? 'Step 1: Fill in basic event details' : (step === 2 ? 'Step 2: Assign rooms or location' : (step === 3 ? 'Step 3: Choose who to invite' : 'Step 4: Review and send invitations'))) }}
+      </p>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="flex items-center gap-2">
+      <div [class]="'h-2 w-8 rounded-full transition-all duration-300 ' + (step >= 1 ? 'bg-indigo-600' : 'bg-slate-200')"></div>
+      <div [class]="'h-2 w-8 rounded-full transition-all duration-300 ' + (step >= 2 ? 'bg-indigo-600' : 'bg-slate-200')"></div>
+      <div [class]="'h-2 w-8 rounded-full transition-all duration-300 ' + (step >= 3 ? 'bg-indigo-600' : 'bg-slate-200')"></div>
+      <div [class]="'h-2 w-8 rounded-full transition-all duration-300 ' + (step >= 4 ? 'bg-indigo-600' : 'bg-slate-200')"></div>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="errorMessage" class="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-sm font-bold animate-in slide-in-from-top-4">
+    {{ errorMessage }}
+  </div>
+  <div *ngIf="successMessage" class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-2xl text-sm font-bold animate-in slide-in-from-top-4">
+    {{ successMessage }}
+  </div>
+
+  <!-- Step 1: Form -->
+  <div *ngIf="step === 1" class="bg-white border border-slate-100 rounded-[2rem] shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-300">
+    <form [formGroup]="eventForm" (ngSubmit)="onSaveStep1()" class="p-8 space-y-8">
+
+      <!-- Basic Info Section -->
+      <section class="space-y-6">
+        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Basic Information</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Title -->
+          <div class="space-y-2">
+            <label class="text-xs font-black text-slate-700 ml-1 uppercase">Event Title *</label>
+            <input type="text" formControlName="title" placeholder="E.g. Annual Tech Symposium"
+              class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-slate-900 font-medium focus:bg-white focus:ring-4 focus:ring-indigo-50 focus:border-indigo-200 transition-all outline-none"
+              [class.border-rose-300]="eventForm.get('title')?.invalid && eventForm.get('title')?.touched">
+            <p *ngIf="eventForm.get('title')?.invalid && eventForm.get('title')?.touched" class="text-rose-500 text-[10px] font-bold ml-1 uppercase letter-spacing-widest">Title is required</p>
+          </div>
+
+          <!-- Establishment -->
+          <div class="space-y-2">
+            <label class="text-xs font-black text-slate-700 ml-1 uppercase">Establishment *</label>
+            <select formControlName="establishmentId"
+              class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-slate-900 font-medium focus:bg-white focus:ring-4 focus:ring-indigo-50 focus:border-indigo-200 transition-all outline-none"
+              [class.border-rose-300]="eventForm.get('establishmentId')?.invalid && eventForm.get('establishmentId')?.touched">
+              <option [value]="null">Select an establishment</option>
+              <option *ngFor="let est of establishments" [value]="est.id">{{ est.name }}</option>
+            </select>
+            <p *ngIf="eventForm.get('establishmentId')?.invalid && eventForm.get('establishmentId')?.touched" class="text-rose-500 text-[10px] font-bold ml-1 uppercase letter-spacing-widest">Establishment is required</p>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-black text-slate-700 ml-1 uppercase">Description</label>
+            <button type="button" (click)="enhanceDescription()" [disabled]="isEnhancingDescription || !eventForm.get('description')?.value"
+              class="px-3 py-1 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span *ngIf="!isEnhancingDescription">✨ Enhance with AI</span>
+              <div *ngIf="isEnhancingDescription" class="flex items-center gap-2">
+                <div class="h-3 w-3 border-2 border-indigo-600/30 border-t-indigo-600 rounded-full animate-spin"></div>
+                Enhancing...
+              </div>
+            </button>
+          </div>
+          <textarea formControlName="description" rows="4" placeholder="Describe your event..."
+            class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-slate-900 font-medium focus:bg-white focus:ring-4 focus:ring-indigo-50 focus:border-indigo-200 transition-all outline-none resize-none"></textarea>
+        </div>
+      </section>
+
+      <!-- Logistics Section -->
+      <section class="space-y-6">
+        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Logistics & Format</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- Type -->
+          <div class="space-y-4">
+            <label class="text-xs font-black text-slate-700 ml-1 uppercase">Event Type</label>
+            <div class="flex gap-4">
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" formControlName="type" value="ONLINE" class="sr-only peer">
+                <div class="h-14 flex items-center justify-center bg-slate-50 border-2 border-transparent rounded-2xl text-slate-500 font-bold peer-checked:bg-white peer-checked:border-indigo-600 peer-checked:text-indigo-600 transition-all shadow-sm peer-checked:shadow-indigo-100">
+                  Online
+                </div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" formControlName="type" value="ONSITE" class="sr-only peer">
+                <div class="h-14 flex items-center justify-center bg-slate-50 border-2 border-transparent rounded-2xl text-slate-500 font-bold peer-checked:bg-white peer-checked:border-indigo-600 peer-checked:text-indigo-600 transition-all shadow-sm peer-checked:shadow-indigo-100">
+                  Onsite
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Environment (Onsite only) -->
+          <div class="space-y-4 animate-in slide-in-from-left-4" *ngIf="eventForm.get('type')?.value === 'ONSITE'">
+            <label class="text-xs font-black text-slate-700 ml-1 uppercase">Environment</label>
+            <div class="flex gap-4">
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" formControlName="eventEnvironment" value="INDOOR" class="sr-only peer">
+                <div class="h-14 flex items-center justify-center bg-slate-50 border-2 border-transparent rounded-2xl text-slate-500 font-bold peer-checked:bg-white peer-checked:border-indigo-600 peer-checked:text-indigo-600 transition-all shadow-sm peer-checked:shadow-indigo-100">
+                  Indoor
+                </div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" formControlName="eventEnvironment" value="OUTDOOR" class="sr-only peer">
+                <div class="h-14 flex items-center justify-center bg-slate-50 border-2 border-transparent rounded-2xl text-slate-500 font-bold peer-checked:bg-white peer-checked:border-indigo-600 peer-checked:text-indigo-600 transition-all shadow-sm peer-checked:shadow-indigo-100">
+                  Outdoor
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Date/Time -->
+          <div class="space-y-2">
+            <label class="text-xs font-black text-slate-700 ml-1 uppercase">Date & Time *</label>
+            <input type="datetime-local" formControlName="eventDate"
+              class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-slate-900 font-medium focus:bg-white focus:ring-4 focus:ring-indigo-50 focus:border-indigo-200 transition-all outline-none"
+              [class.border-rose-300]="eventForm.get('eventDate')?.invalid && eventForm.get('eventDate')?.touched">
+            <p *ngIf="eventForm.get('eventDate')?.hasError('pastDate') && eventForm.get('eventDate')?.touched" class="text-rose-500 text-[10px] font-bold ml-1 uppercase letter-spacing-widest">Event date must be in the future</p>
+            <p *ngIf="eventForm.get('eventDate')?.hasError('required') && eventForm.get('eventDate')?.touched" class="text-rose-500 text-[10px] font-bold ml-1 uppercase letter-spacing-widest">Date is required</p>
+          </div>
+        </div>
+
+        <!-- Meeting Link (Online only) -->
+        <div class="space-y-2 animate-in slide-in-from-top-4" *ngIf="eventForm.get('type')?.value === 'ONLINE'">
+          <label class="text-xs font-black text-slate-700 ml-1 uppercase">Meeting Link *</label>
+          <input type="text" formControlName="meetingLink" placeholder="https://zoom.us/j/..."
+            class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-slate-900 font-medium focus:bg-white focus:ring-4 focus:ring-indigo-50 focus:border-indigo-200 transition-all outline-none">
+        </div>
+      </section>
+
+      <!-- Integrated Map Section (Step 1 - Outdoor) -->
+      <section *ngIf="isOutdoor && step === 1" class="space-y-6 animate-in zoom-in-95 duration-500">
+        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Location Mapping</h3>
+        
+        <div class="bg-indigo-50 border border-indigo-100 rounded-[2rem] p-6 flex items-center gap-6 relative">
+          <div class="h-14 w-14 bg-white rounded-2xl shadow-sm flex items-center justify-center text-indigo-600">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div class="flex-1">
+            <h4 class="text-indigo-900 font-black uppercase text-[10px] tracking-wider mb-1">Select Event Location</h4>
+            <div class="flex gap-2">
+              <input type="text" [(ngModel)]="locationSearchQuery" [ngModelOptions]="{standalone: true}" (input)="onLocationInput(locationSearchQuery)" placeholder="Search for a city, street, or place..." 
+                class="w-full px-4 py-2 bg-white border border-indigo-100 rounded-xl focus:border-indigo-500 outline-none text-sm font-bold text-slate-700 shadow-sm transition-all">
+              <button type="button" (click)="searchLocation()" [disabled]="isSearchingLocation"
+                class="px-4 py-2 bg-indigo-600 text-white font-black rounded-xl hover:bg-indigo-700 transition-all text-[10px] uppercase tracking-widest">
+                Search
+              </button>
+            </div>
+            
+            <!-- Search Results Dropdown -->
+            <div *ngIf="locationSearchResults.length > 0" class="absolute left-24 right-6 mt-2 bg-white rounded-2xl border-2 border-slate-100 shadow-2xl overflow-hidden z-[100] max-h-48 overflow-y-auto">
+              <div *ngFor="let result of locationSearchResults" (click)="selectSearchResult(result)"
+                class="px-5 py-3 hover:bg-indigo-50 cursor-pointer border-b border-slate-50 last:border-0 transition-colors">
+                <p class="text-xs font-bold text-slate-700">{{ result.display_name }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="event-map" class="h-[400px] w-full bg-slate-100 rounded-[2.5rem] border-4 border-white shadow-xl overflow-hidden relative z-10">
+          <!-- Leaflet map will render here -->
+        </div>
+
+        <div *ngIf="locationCoords" class="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-center gap-3 animate-in slide-in-from-top-4">
+          <div class="h-8 w-8 bg-emerald-500 rounded-full flex items-center justify-center text-white shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div>
+            <span class="text-emerald-700 font-black text-[10px] uppercase tracking-widest">Target Location Locked</span>
+            <p class="text-emerald-600 text-xs font-bold truncate max-w-2xl">{{ selectedLocationName || 'Coordinates set' }}</p>
+          </div>
+        </div>
+
+        <!-- Weather Suggestion -->
+        <div *ngIf="weatherSuggestion && isOutdoor" 
+             class="animate-in slide-in-from-top-4 duration-500 overflow-hidden rounded-[2rem] border transition-all"
+             [class.bg-emerald-50]="weatherSuggestion.isOutdoorSafe"
+             [class.border-emerald-100]="weatherSuggestion.isOutdoorSafe"
+             [class.bg-rose-50]="!weatherSuggestion.isOutdoorSafe"
+             [class.border-rose-100]="!weatherSuggestion.isOutdoorSafe">
+          <div class="p-6 flex items-start gap-6">
+            <div class="h-16 w-16 bg-white rounded-2xl shadow-sm flex items-center justify-center relative shrink-0">
+              <img *ngIf="weatherSuggestion.icon" [src]="'https://openweathermap.org/img/wn/' + weatherSuggestion.icon + '@2x.png'" class="w-12 h-12">
+              <div *ngIf="!weatherSuggestion.icon" class="text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19a3.5 3.5 0 1 1-5.83-2.66h.01a5 5 0 1 1 9.32-2.34h.01a3 3 0 1 1-3.51 5Z"/></svg>
+              </div>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between mb-1">
+                <h4 class="font-black uppercase text-[10px] tracking-widest" [class.text-emerald-700]="weatherSuggestion.isOutdoorSafe" [class.text-rose-700]="!weatherSuggestion.isOutdoorSafe">
+                  Weather Suggestion • {{ weatherSuggestion.currentCondition }}
+                </h4>
+                <span class="text-lg font-black" [class.text-emerald-900]="weatherSuggestion.isOutdoorSafe" [class.text-rose-900]="!weatherSuggestion.isOutdoorSafe">
+                  {{ weatherSuggestion.temperature }}°C
+                </span>
+              </div>
+              <p class="text-sm font-bold leading-relaxed" [class.text-emerald-800]="weatherSuggestion.isOutdoorSafe" [class.text-rose-800]="!weatherSuggestion.isOutdoorSafe">
+                {{ weatherSuggestion.recommendation }}
+              </p>
+
+              <!-- Environmental Detection Summary -->
+              <div class="mt-4 flex flex-wrap gap-3">
+                <div class="px-3 py-1.5 bg-white/50 rounded-xl flex items-center gap-2 border border-black/5">
+                  <span class="text-[10px] font-black uppercase text-slate-400">Condition</span>
+                  <span class="text-[10px] font-black uppercase text-slate-700">{{ weatherSuggestion.currentCondition }}</span>
+                </div>
+                <div class="px-3 py-1.5 bg-white/50 rounded-xl flex items-center gap-2 border border-black/5">
+                  <span class="text-[10px] font-black uppercase text-slate-400">Temp</span>
+                  <span class="text-[10px] font-black uppercase text-slate-700">{{ weatherSuggestion.temperature }}°C</span>
+                </div>
+                <div class="px-3 py-1.5 bg-white/50 rounded-xl flex items-center gap-2 border border-black/5">
+                  <span class="text-[10px] font-black uppercase text-slate-400">Wind</span>
+                  <span class="text-[10px] font-black uppercase text-slate-700">{{ weatherSuggestion.windSpeed }} m/s</span>
+                </div>
+                <div class="px-3 py-1.5 bg-white/50 rounded-xl flex items-center gap-2 border border-black/5">
+                  <span class="text-[10px] font-black uppercase text-slate-400">Humidity</span>
+                  <span class="text-[10px] font-black uppercase text-slate-700">{{ weatherSuggestion.humidity }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visibility & Capacity Section -->
+      <section class="space-y-6">
+        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Visibility & Capacity</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-end">
+          <!-- Visibility -->
+          <div class="space-y-4">
+            <label class="text-xs font-black text-slate-700 ml-1 uppercase">Visibility</label>
+            <div class="flex gap-4">
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" formControlName="visibility" value="PUBLIC" class="sr-only peer">
+                <div class="h-14 flex items-center justify-center bg-slate-50 border-2 border-transparent rounded-2xl text-slate-500 font-bold peer-checked:bg-white peer-checked:border-indigo-600 peer-checked:text-indigo-600 transition-all shadow-sm peer-checked:shadow-indigo-100">
+                  Public
+                </div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" formControlName="visibility" value="TARGETED" class="sr-only peer">
+                <div class="h-14 flex items-center justify-center bg-slate-50 border-2 border-transparent rounded-2xl text-slate-500 font-bold peer-checked:bg-white peer-checked:border-indigo-600 peer-checked:text-indigo-600 transition-all shadow-sm peer-checked:shadow-indigo-100">
+                  Targeted
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Max Hosts -->
+          <!-- Max Hosts -->
+          <div class="space-y-2">
+            <label class="text-xs font-black text-slate-700 ml-1 uppercase">Max Hosts</label>
+            <div class="modern-spin-container" [class.border-rose-300]="eventForm.get('maxHosts')?.invalid && eventForm.get('maxHosts')?.touched">
+              <button type="button" (click)="adjustValue('maxHosts', -1)" class="spin-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+              </button>
+              <input type="number" formControlName="maxHosts" class="spin-input">
+              <button type="button" (click)="adjustValue('maxHosts', 1)" class="spin-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              </button>
+            </div>
+            <p *ngIf="eventForm.get('maxHosts')?.hasError('min') && eventForm.get('visibility')?.value === 'TARGETED' && eventForm.get('maxHosts')?.touched" class="text-rose-500 text-[10px] font-bold ml-1 uppercase letter-spacing-widest">Minimum 1 host required for targeted events</p>
+            <p *ngIf="eventForm.get('maxHosts')?.hasError('min') && eventForm.get('visibility')?.value === 'PUBLIC' && eventForm.get('maxHosts')?.touched" class="text-rose-500 text-[10px] font-bold ml-1 uppercase letter-spacing-widest">Max hosts cannot be negative</p>
+          </div>
+
+          <!-- Max Participants -->
+          <div class="space-y-2">
+            <label class="text-xs font-black text-slate-700 ml-1 uppercase">Max Participants</label>
+            <div class="modern-spin-container" [class.border-rose-300]="eventForm.get('maxParticipants')?.invalid && eventForm.get('maxParticipants')?.touched">
+              <button type="button" (click)="adjustValue('maxParticipants', -1)" class="spin-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+              </button>
+              <input type="number" formControlName="maxParticipants" class="spin-input">
+              <button type="button" (click)="adjustValue('maxParticipants', 1)" class="spin-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              </button>
+            </div>
+            <p *ngIf="eventForm.get('maxParticipants')?.invalid && eventForm.get('maxParticipants')?.touched" class="text-rose-500 text-[10px] font-bold ml-1 uppercase letter-spacing-widest">Minimum 1 participant required</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pricing & Media Section -->
+      <section class="space-y-6">
+        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Pricing & Media</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Pricing Toggle & Fields -->
+          <div class="bg-slate-50/50 border border-slate-100 rounded-3xl p-6 space-y-6">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-black text-slate-700 uppercase tracking-wide">Paid Event?</span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" formControlName="isPaid" class="sr-only peer">
+                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4" *ngIf="eventForm.get('isPaid')?.value">
+              <div class="space-y-2">
+                <label class="text-[10px] font-black text-slate-500 ml-1 uppercase">Price (TND)</label>
+                <div class="modern-spin-container">
+                  <button type="button" (click)="adjustValue('pricePerTicket', -1)" class="spin-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+                  </button>
+                  <input type="number" formControlName="pricePerTicket" class="spin-input !text-xs">
+                  <button type="button" (click)="adjustValue('pricePerTicket', 1)" class="spin-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <label class="text-[10px] font-black text-slate-500 ml-1 uppercase">Max Tickets</label>
+                <div class="modern-spin-container">
+                  <button type="button" (click)="adjustValue('maxTickets', -10)" class="spin-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+                  </button>
+                  <input type="number" formControlName="maxTickets" class="spin-input !text-xs">
+                  <button type="button" (click)="adjustValue('maxTickets', 10)" class="spin-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Image Upload -->
+          <div class="space-y-2">
+            <label class="text-xs font-black text-slate-700 ml-1 uppercase">Event Cover Image</label>
+            <div class="group relative h-48 w-full bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200 flex items-center justify-center overflow-hidden cursor-pointer hover:border-indigo-300 hover:bg-slate-100/50 transition-all duration-300" 
+              (click)="fileInput.click()">
+              
+              <!-- Preview Image -->
+              <img *ngIf="eventForm.get('imageUrl')?.value" [src]="eventForm.get('imageUrl')?.value" 
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+              
+              <!-- Hover Overlay -->
+              <div class="absolute inset-0 bg-slate-900/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 backdrop-blur-[2px]">
+                <div class="p-3 bg-white/20 rounded-2xl backdrop-blur-md border border-white/30 text-white mb-2 shadow-xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                </div>
+                <span class="text-white text-[10px] font-black uppercase tracking-[0.15em]">Change Event Photo</span>
+              </div>
+
+              <!-- Empty State -->
+              <div *ngIf="!eventForm.get('imageUrl')?.value" class="flex flex-col items-center justify-center p-6 text-center">
+                <div class="p-4 bg-white rounded-3xl shadow-sm border border-slate-100 text-slate-400 mb-4 group-hover:text-indigo-500 group-hover:border-indigo-100 transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                </div>
+                <div>
+                  <p class="text-slate-600 font-black text-xs uppercase tracking-widest mb-1">Upload Cover Photo</p>
+                  <p class="text-slate-400 text-[10px] font-medium">PNG, JPG or WebP (Max 5MB)</p>
+                </div>
+              </div>
+
+              <!-- Hidden Input -->
+              <input type="file" (change)="onFileSelected($event)" accept="image/*" class="hidden" #fileInput>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Submit -->
+      <div class="pt-8 border-t border-slate-50 flex justify-end items-center gap-4">
+        <a routerLink="/admin/events" 
+          class="px-8 py-4 bg-slate-100 text-slate-600 font-black rounded-2xl hover:bg-slate-200 transition-all flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          Back to Events
+        </a>
+        <button [disabled]="isSaving" type="submit" 
+          class="px-10 py-4 bg-indigo-600 text-white font-black rounded-2xl hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100 flex items-center gap-3">
+          <span *ngIf="!isSaving">{{ isEditMode ? (isOutdoor || eventForm.get('type')?.value === 'ONLINE' ? 'Save Changes' : 'Update & Next') : 'Next Step' }}</span>
+          <div *ngIf="isSaving" class="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          <svg *ngIf="!isSaving" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path *ngIf="!isEditMode || (!isOutdoor && eventForm.get('type')?.value === 'ONSITE')" d="M5 12h14"/><path *ngIf="!isEditMode || (!isOutdoor && eventForm.get('type')?.value === 'ONSITE')" d="m12 5 7 7-7 7"/><path *ngIf="isEditMode && (isOutdoor || eventForm.get('type')?.value === 'ONLINE')" d="M20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Step 2: Room Suggestion -->
+  <div *ngIf="step === 2" class="space-y-8 animate-in slide-in-from-right-8 duration-500">
+    
+    <!-- Loading Suggestions -->
+    <div *ngIf="isLoading" class="p-12 bg-white rounded-[3rem] border border-slate-100 flex flex-col items-center gap-6">
+      <div class="h-12 w-12 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
+      <p class="text-slate-500 font-black tracking-wide uppercase text-xs">Finding the best rooms for you...</p>
+    </div>
+
+    <div *ngIf="!isLoading && (suggestions || isOutdoor)" class="space-y-12">
+      
+      <!-- Section A: Available Suggestions -->
+      <section *ngIf="!isOutdoor && suggestions && suggestions.availableSuggestions.length > 0" class="space-y-6">
+        <div class="flex items-center justify-between px-2">
+          <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest">Available Now</h3>
+          <span class="px-3 py-1 bg-emerald-100 text-emerald-700 text-[10px] font-black rounded-full uppercase">Recommendations</span>
+        </div>
+
+        <!-- Suggestions Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Suggestion Card -->
+          <div *ngFor="let suggestion of suggestions.availableSuggestions" 
+               (click)="toggleSuggestion(suggestion)"
+               class="group relative p-6 bg-white border-2 rounded-[2.5rem] transition-all cursor-pointer hover:shadow-xl hover:-translate-y-1"
+               [class.border-indigo-600]="isSuggestionSelected(suggestion)"
+               [class.bg-indigo-50]="isSuggestionSelected(suggestion)"
+               [class.border-slate-100]="!isSuggestionSelected(suggestion)">
+            
+            <!-- Type Badge -->
+            <div [class]="'absolute -top-3 left-8 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-sm ' + 
+                          (suggestion.suggestionType === 'SINGLE' ? 'bg-emerald-500 text-white' : 'bg-indigo-600 text-white')">
+              {{ suggestion.suggestionType }}
+            </div>
+
+            <!-- Room List -->
+            <div class="mt-4 space-y-4">
+              <div *ngFor="let room of suggestion.rooms" class="flex items-start gap-4">
+                <div class="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-indigo-500 transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="m3 9 2.45-4.91A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.79 1.09L21 9"/></svg>
+                </div>
+                <div>
+                  <h4 class="font-black text-slate-800 leading-tight">{{ room.name }}</h4>
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{{ room.building }} • Floor {{ room.floor }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats & Amenities -->
+            <div class="mt-8 pt-6 border-t border-slate-50 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 px-2 py-1 bg-slate-100/50 rounded-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="19" cy="11" r="3"/></svg>
+                  <span class="text-[11px] font-black text-slate-700">{{ suggestion.totalCapacity }}</span>
+                </div>
+              </div>
+              <!-- Selection Status -->
+              <div *ngIf="isSuggestionSelected(suggestion)" class="h-7 w-7 bg-indigo-600 rounded-full flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section B: Not Available (Alternatives) -->
+      <section class="space-y-6" *ngIf="!isOutdoor && suggestions && !suggestions.hasAvailableSuggestions">
+        <!-- Warning Banner -->
+        <div class="p-6 bg-amber-50 border-2 border-amber-200 rounded-[2rem] flex items-center gap-6 animate-in slide-in-from-left-8">
+          <div class="h-14 w-14 bg-amber-100 rounded-full flex items-center justify-center text-amber-600">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div>
+            <h4 class="text-amber-900 font-black uppercase text-xs tracking-wider mb-1">Availability Warning</h4>
+            <p class="text-amber-800 text-sm font-medium">{{ suggestions.adviceMessage }}</p>
+          </div>
+        </div>
+
+        <!-- Alternatives Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div *ngFor="let alt of suggestions.alternatives"
+               (click)="selectSuggestion({ suggestionType: 'SINGLE', rooms: alt.rooms, totalCapacity: alt.totalCapacity, available: false })"
+               [class]="'p-6 bg-white border-2 rounded-[2.5rem] transition-all cursor-pointer hover:shadow-lg ' + 
+                        (selectedSuggestion?.rooms?.[0]?.id === alt.rooms[0].id ? 'border-amber-500 bg-amber-50/10' : 'border-slate-100 opacity-80')">
+            
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 bg-amber-100 text-amber-700 text-[9px] font-black rounded-full uppercase tracking-widest">Alternative</span>
+              <span class="text-[10px] font-black text-amber-600">Free from {{ alt.availableFrom }}</span>
+            </div>
+
+            <div class="space-y-3">
+              <div *ngFor="let room of alt.rooms" class="flex items-center gap-3">
+                <div class="h-8 w-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-300">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="m3 9 2.45-4.91A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.79 1.09L21 9"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-black text-slate-700">{{ room.name }}</h4>
+                  <p class="text-[9px] font-bold text-slate-400 uppercase">{{ room.building }}</p>
+                </div>
+              </div>
+            </div>
+
+            <p class="mt-4 text-[10px] font-medium italic text-slate-400">{{ alt.message }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2 Actions -->
+      <div class="pt-8 border-t border-slate-50 flex justify-between items-center">
+        <button (click)="step = 1" type="button" class="text-slate-400 hover:text-slate-600 font-bold text-sm transition-colors px-4">
+          Go Back to Details
+        </button>
+        
+        <button *ngIf="!isOutdoor"
+          [disabled]="selectedRoomIds.length === 0 || isSaving" (click)="onAssignRooms()"
+          class="px-10 py-4 bg-indigo-600 text-white font-black rounded-2xl hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100 flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+          <span *ngIf="!isSaving">{{ isEditMode ? 'Confirm & Update Rooms' : 'Confirm & Next' }}</span>
+          <div *ngIf="isSaving" class="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          <svg *ngIf="!isSaving" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17 4 12"/></svg>
+        </button>
+
+        <!-- Action for OUTDOOR -->
+        <button *ngIf="isOutdoor"
+          [disabled]="!locationCoords || isSaving" (click)="onSaveMapLocation()"
+          class="px-10 py-4 bg-emerald-600 text-white font-black rounded-2xl hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-100 flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+          <span *ngIf="!isSaving">{{ isEditMode ? 'Save Location' : 'Save & Next' }}</span>
+          <div *ngIf="isSaving" class="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          <svg *ngIf="!isSaving" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Step 3: Targeted Audience -->
+  <div *ngIf="step === 3" class="space-y-8 animate-in slide-in-from-right-8 duration-500">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      
+      <!-- Left: Target Students -->
+      <div class="bg-white border border-slate-100 rounded-[2.5rem] p-8 shadow-sm space-y-8">
+        <div class="flex items-center gap-4">
+          <div class="h-12 w-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="19" cy="11" r="3"/></svg>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-lg">Target Students</h3>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Select Department & Levels</p>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Department Dropdown -->
+          <div class="space-y-2">
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Department</label>
+            <select (change)="onDepartmentChange(+$any($event.target).value)"
+              class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-slate-900 font-bold focus:bg-white focus:ring-4 focus:ring-indigo-50 outline-none transition-all">
+              <option value="0">Select Department</option>
+              <option *ngFor="let dept of departments" [value]="dept.id">{{ dept.name }}</option>
+            </select>
+          </div>
+
+          <!-- Levels Multi-select -->
+          <div class="space-y-3" *ngIf="selectedDepartmentId">
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Levels</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button *ngFor="let levelName of levels" 
+                (click)="toggleLevel(levelName)"
+                [class]="'px-4 py-3 rounded-xl border-2 font-bold text-sm transition-all flex items-center justify-between ' + 
+                         (selectedLevelNames.includes(levelName) ? 'border-indigo-600 bg-indigo-50 text-indigo-600' : 'border-slate-50 bg-slate-50 text-slate-400 hover:border-slate-200')">
+                {{ levelName }}
+                <svg *ngIf="selectedLevelNames.includes(levelName)" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <p *ngIf="levels.length === 0" class="text-rose-500 text-[10px] font-bold animate-pulse">No levels found for this department!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Target Teachers -->
+      <div class="bg-white border border-slate-100 rounded-[2.5rem] p-8 shadow-sm space-y-8">
+        <div class="flex items-center gap-4">
+          <div class="h-12 w-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-lg">Target Teachers</h3>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Select Courses</p>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Courses</label>
+          <div class="grid grid-cols-1 gap-3 max-h-[250px] overflow-y-auto pr-2 custom-scrollbar">
+            <button *ngFor="let course of courses" 
+              (click)="toggleCourse(course.id)"
+              [class]="'px-5 py-4 rounded-2xl border-2 font-bold text-left transition-all flex items-center justify-between ' + 
+                       (selectedCourseIds.includes(course.id) ? 'border-emerald-600 bg-emerald-50 text-emerald-600' : 'border-slate-50 bg-slate-50 text-slate-400 hover:border-slate-200')">
+              <div>
+                <div class="text-sm">{{ course.name }}</div>
+                <div class="text-[10px] opacity-60 font-medium">{{ course.code }}</div>
+              </div>
+              <svg *ngIf="selectedCourseIds.includes(course.id)" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+          <p *ngIf="courses.length === 0" class="text-rose-500 text-[10px] font-bold animate-pulse">No courses found for this establishment!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview Button -->
+    <div class="flex justify-center pt-4">
+      <button [disabled]="!canGeneratePreview || isSaving" (click)="generatePreview()"
+        class="px-16 py-5 bg-indigo-600 text-white font-black rounded-[2rem] hover:scale-105 active:scale-95 transition-all flex items-center gap-4 disabled:opacity-20 disabled:scale-100 disabled:cursor-not-allowed group shadow-xl shadow-indigo-100">
+        <span *ngIf="!isSaving">Generate Preview</span>
+        <div *ngIf="isSaving" class="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+        <svg *ngIf="!isSaving" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-1 transition-transform"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 4: Review & Send -->
+  <div *ngIf="step === 4" class="space-y-6 animate-in slide-in-from-bottom-8 duration-500">
+    
+    <!-- Table Header & Filters -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-black text-slate-900 font-outfit">Review invitation list</h2>
+        <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">
+          {{ studentsList.length + teachersList.length }} people found matching your criteria
+          <span *ngIf="isOverCapacity" class="ml-2 px-2 py-0.5 bg-rose-100 text-rose-600 rounded-lg animate-pulse">Capacity Exceeded!</span>
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" [(ngModel)]="searchQuery" placeholder="Search by name or email..."
+            class="pl-11 pr-5 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-indigo-50 outline-none transition-all w-64 md:w-80">
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex border-b border-slate-100">
+      <button (click)="activeTab = 'STUDENTS'" 
+        [class]="'px-8 py-4 font-black text-sm transition-all border-b-2 ' + (activeTab === 'STUDENTS' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600')">
+        Students ({{ studentsList.length }})
+        <span *ngIf="studentsList.length === 0" class="ml-2 px-2 py-0.5 bg-rose-100 text-rose-600 text-[8px] rounded-full">Empty</span>
+      </button>
+      <button (click)="activeTab = 'TEACHERS'" 
+        [class]="'px-8 py-4 font-black text-sm transition-all border-b-2 ' + (activeTab === 'TEACHERS' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600')">
+        Teachers ({{ teachersList.length }})
+        <span *ngIf="teachersList.length === 0" class="ml-2 px-2 py-0.5 bg-rose-100 text-rose-600 text-[8px] rounded-full">Empty</span>
+      </button>
+    </div>
+
+    <!-- Table Actions -->
+    <div class="flex flex-wrap items-center justify-between gap-4 py-2">
+      <div class="flex items-center gap-2">
+        <button (click)="toggleAll(true)" class="px-3 py-1.5 text-[10px] font-black uppercase text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">Select All</button>
+        <button (click)="toggleAll(false)" class="px-3 py-1.5 text-[10px] font-black uppercase text-slate-400 hover:bg-slate-50 rounded-lg transition-all">Deselect All</button>
+        <div class="w-px h-4 bg-slate-200 mx-2"></div>
+        <button (click)="resetDescriptions()" class="px-3 py-1.5 text-[10px] font-black uppercase text-slate-400 hover:bg-slate-50 rounded-lg transition-all">Reset Descriptions</button>
+      </div>
+
+      <div class="text-xs font-black text-slate-400 bg-slate-50 px-4 py-2 rounded-full border border-slate-100">
+        <span class="text-indigo-600">{{ totalSelected }}</span> selected out of {{ (activeTab === 'STUDENTS' ? studentsList : teachersList).length }}
+      </div>
+    </div>
+
+    <!-- Table Content -->
+    <div class="bg-white border border-slate-100 rounded-[2rem] overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/50">
+              <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest w-12 text-center">Inc.</th>
+              <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Name</th>
+              <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Role</th>
+              <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Personal Message</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50">
+            <tr *ngFor="let person of (activeTab === 'STUDENTS' ? filteredStudents : filteredTeachers)" 
+                [class]="'group transition-colors ' + (person.included ? 'bg-white' : 'bg-slate-50/30 grayscale opacity-60')">
+              <td class="p-6 text-center">
+                <input type="checkbox" [(ngModel)]="person.included" 
+                  class="w-5 h-5 rounded-lg border-2 border-slate-200 text-indigo-600 focus:ring-0 transition-all cursor-pointer">
+              </td>
+              <td class="p-6">
+                <div class="font-black text-slate-900 text-sm leading-tight">{{ person.userFullName }}</div>
+                <div class="text-[11px] font-bold text-slate-400 mt-1 uppercase tracking-tighter">{{ person.userEmail }}</div>
+              </td>
+              <td class="p-6">
+                <select [(ngModel)]="person.roleInEvent"
+                  class="bg-slate-50 border border-slate-100 rounded-xl px-4 py-2 text-[11px] font-black text-slate-700 outline-none focus:bg-white focus:border-indigo-200 transition-all">
+                  <option value="PARTICIPANT">PARTICIPANT</option>
+                  <option value="HOST">HOST</option>
+                </select>
+              </td>
+              <td class="p-6">
+                <textarea [(ngModel)]="person.description" (ngModelChange)="onIndividualDescriptionChange(person)"
+                  placeholder="Add a personalized note..."
+                  class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-2 text-[11px] font-medium text-slate-700 outline-none focus:bg-white focus:border-indigo-200 transition-all resize-none h-12"></textarea>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Empty State for Table -->
+      <div *ngIf="(activeTab === 'STUDENTS' ? filteredStudents : filteredTeachers).length === 0" class="p-20 flex flex-col items-center justify-center text-center space-y-4">
+        <div class="h-20 w-20 bg-slate-50 rounded-[2rem] flex items-center justify-center text-slate-200">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <div>
+          <h4 class="font-black text-slate-900">No matches found</h4>
+          <p class="text-slate-400 text-sm font-medium">Try a different search query or select more criteria in Step 3.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Actions -->
+    <div class="pt-8 flex flex-col md:flex-row items-center justify-end gap-6">
+      <div class="flex items-center gap-4">
+        <button (click)="step = 3" class="px-8 py-4 bg-white border border-slate-200 text-slate-600 font-black rounded-2xl hover:bg-slate-50 transition-all">
+          Adjust Selection
+        </button>
+        
+        <div class="relative group">
+          <button [disabled]="totalSelected === 0 || isSaving" (click)="onSendInvitations()"
+            class="px-12 py-4 bg-indigo-600 text-white font-black rounded-2xl hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100 flex items-center gap-3 disabled:opacity-20 disabled:scale-100 disabled:cursor-not-allowed group">
+            <span *ngIf="!isSaving">Send {{ totalSelected }} Invitations</span>
+            <div *ngIf="isSaving" class="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+            <svg *ngIf="!isSaving" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-1 transition-transform"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+          <div *ngIf="totalSelected === 0" class="absolute -top-12 left-1/2 -translate-x-1/2 px-4 py-2 bg-slate-900 text-white text-[10px] font-black rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap after:content-[''] after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-8 after:border-transparent after:border-t-slate-900">
+            Select at least one person to invite
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

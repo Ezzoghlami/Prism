@@ -1,0 +1,297 @@
+<div class="p-root">
+  <div class="p-container">
+
+    <!-- ── Loading State ── -->
+    <div *ngIf="loading" class="p-card" style="text-align: center; padding: 5rem 0;">
+      <div
+        style="width: 40px; height: 40px; border: 4px solid #f1f3f5; border-top-color: #4c6ef5; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1.5rem;">
+      </div>
+      <p style="font-weight: 700; color: #868e96;">Gathering profile data...</p>
+    </div>
+
+    <!-- ── Error State ── -->
+    <div *ngIf="errorMsg && !loading" class="p-card" style="text-align: center; border-color: #ffe3e3;">
+      <div style="color: #f03e3e; margin-bottom: 1rem;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+      </div>
+      <h3 style="font-family: 'Outfit'; font-weight: 800; margin-bottom: 0.5rem;">Access Denied or Not Found</h3>
+      <p style="color: #868e96; margin-bottom: 2rem;">{{ errorMsg }}</p>
+      <button (click)="goBack()" class="p-btn p-btn-primary">Return to Directory</button>
+    </div>
+
+    <!-- ── Profile Content ── -->
+    <ng-container *ngIf="!loading && user">
+
+      <!-- ▌HEADER CARD ▌-->
+      <div class="p-header-card">
+        <div class="p-avatar-wrap">
+          <div class="p-avatar" (click)="user.photo && openPreview(user.photo)">
+            <img *ngIf="user.photo" [src]="user.photo" class="p-avatar-img" />
+            <span *ngIf="!user.photo" class="p-avatar-initials">
+              {{ (user.prenom?.[0] || '') + (user.nom?.[0] || '') }}
+            </span>
+          </div>
+          <div class="p-status-badge" [ngClass]="{
+          'status-active': user.statut === 'ACTIF' || user.statut === 'ACTIVE',
+          'status-pending': user.statut === 'PENDING',
+          'status-blocked': user.statut === 'DELETED' || user.statut === 'BLOCKED'
+        }">
+          <span class="p-status-dot"></span>
+          {{ user.statut }}
+        </div>
+        </div>
+
+        <div class="p-header-content">
+          <div class="p-meta-top">
+            <span class="p-role-tag">
+              {{ user.role === 'ADMIN' ? 'Administrator' : (user.role === 'ENSEIGNANT' ? 'Faculty' : 'Student') }}
+            </span>
+          </div>
+          <h1 class="p-fullname">{{ user.prenom }} <span>{{ user.nom }}</span></h1>
+          <div class="p-establishment">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 22v-7" />
+              <path d="M9 22v-4a3 3 0 0 1 6 0v4" />
+              <path d="M18 10V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v6" />
+              <path d="M3 10h18" />
+            </svg>
+            {{ establishmentName }}
+          </div>
+        </div>
+
+        <div class="p-header-actions">
+          <button (click)="onEdit()" class="p-btn p-btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+              <path d="m15 5 4 4" />
+            </svg>
+            Modify Profile
+          </button>
+          <button (click)="goBack()" class="p-btn p-btn-ghost">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+            Back
+          </button>
+        </div>
+      </div>
+
+      <!-- ▌MAIN GRID ▌-->
+      <div class="p-grid">
+
+        <!-- LEFT: Personal & Professional Info -->
+        <div class="p-left-col">
+
+          <!-- Identity Card -->
+          <div class="p-card">
+            <div class="p-card-title">Personal Identity</div>
+            <div class="p-info-grid">
+              <div class="p-info-item">
+                <span class="p-info-label">Full Name</span>
+                <span class="p-info-value">{{ user.prenom }} {{ user.nom }}</span>
+              </div>
+              <div class="p-info-item">
+                <span class="p-info-label">Email Address</span>
+                <span class="p-info-value" style="color: #4c6ef5; text-decoration: underline;">{{ user.email }}</span>
+              </div>
+              <div class="p-info-item">
+                <span class="p-info-label">National ID (CIN)</span>
+                <span class="p-info-value mono">{{ user.cin || 'Not Provided' }}</span>
+              </div>
+              <div class="p-info-item">
+                <span class="p-info-label">Academic Matricule</span>
+                <span class="p-info-value mono">{{ user.matricule || 'Pending' }}</span>
+              </div>
+              <div class="p-info-item">
+                <span class="p-info-label">Gender</span>
+                <span class="p-info-value">{{ user.genre || 'Unspecified' }}</span>
+              </div>
+              <div class="p-info-item">
+                <span class="p-info-label">Phone</span>
+                <span class="p-info-value">{{ user.phoneNumber || '—' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Academic / Career Card -->
+          <div class="p-card">
+            <div class="p-card-title">Professional Path</div>
+
+            <!-- ADMIN -->
+            <div class="p-timeline" *ngIf="user.role === 'ADMIN'">
+              <div class="p-tl-item">
+                <div class="p-tl-marker"></div>
+                <div class="p-tl-role">{{ user.poste || 'Administrative Officer' }}</div>
+                <div class="p-tl-meta">{{ user.service || 'General Services' }} · {{ establishmentName }}</div>
+                <div class="p-tl-date" *ngIf="user.datePrisePoste">Joined {{ user.datePrisePoste | date:'longDate' }}
+                </div>
+              </div>
+            </div>
+
+            <!-- TEACHER -->
+            <div class="p-timeline" *ngIf="user.role === 'ENSEIGNANT'">
+              <div class="p-tl-item">
+                <div class="p-tl-marker"></div>
+                <div class="p-tl-role">{{ user.diplome || 'Professor' }}</div>
+                <div class="p-tl-meta">Faculty of {{ user.department?.name || 'Academic' }} · {{ establishmentName }}
+                </div>
+              </div>
+            </div>
+
+            <!-- STUDENT -->
+            <div class="p-timeline" *ngIf="user.role === 'ETUDIANT'">
+              <div class="p-tl-item">
+                <div class="p-tl-marker"></div>
+                <div class="p-tl-role">{{ user.gradeName || user.grade?.name || 'Current Academic Level' }}</div>
+                <div class="p-tl-meta">{{ user.department?.name || 'Program' }} · {{ establishmentName }}</div>
+                <div class="p-tl-date" *ngIf="user.level">Section: {{ user.level }}</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: Documents & Attachments -->
+        <div class="p-right-col">
+
+          <div class="p-card">
+            <div class="p-card-title">Verified Documents</div>
+            <div class="p-doc-grid">
+
+              <!-- Photo -->
+              <div class="p-doc-card" (click)="user.photo && openPreview(user.photo)">
+                <div class="p-doc-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                </div>
+                <div class="p-doc-info">
+                  <div class="p-doc-name">Identity Photo</div>
+                  <div class="p-doc-status" [class.ok]="user.photo">{{ user.photo ? 'Verified' : 'Missing' }}</div>
+                </div>
+                <div class="p-doc-actions" *ngIf="user.photo">
+                  <button class="p-action-btn" (click)="$event.stopPropagation(); openPreview(user.photo)"><svg
+                      width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg></button>
+                </div>
+              </div>
+
+              <!-- CV -->
+              <div *ngIf="user.role !== 'ETUDIANT'" class="p-doc-card"
+                (click)="(user.cvPath || user.cv) && openPreview(user.cvPath || user.cv)">
+                <div class="p-doc-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <polyline points="10 9 9 9 8 9" />
+                  </svg>
+                </div>
+                <div class="p-doc-info">
+                  <div class="p-doc-name">Curriculum Vitae</div>
+                  <div class="p-doc-status" [class.ok]="user.cvPath || user.cv">{{ (user.cvPath || user.cv) ? 'Uploaded'
+                    : 'Required' }}</div>
+                </div>
+                <div class="p-doc-actions" *ngIf="user.cvPath || user.cv" (click)="$event.stopPropagation()">
+                  <button class="p-action-btn" (click)="openPreview(user.cvPath || user.cv)"><svg width="14" height="14"
+                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg></button>
+                  <button class="p-action-btn" (click)="downloadFile(user.cvPath || user.cv)"><svg width="14"
+                      height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg></button>
+                </div>
+              </div>
+
+              <!-- Diploma -->
+              <div *ngIf="user.role !== 'ADMIN'" class="p-doc-card"
+                (click)="(user.diplomaPath || user.diploma) && openPreview(user.diplomaPath || user.diploma)">
+                <div class="p-doc-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                  </svg>
+                </div>
+                <div class="p-doc-info">
+                  <div class="p-doc-name">Academic Diploma</div>
+                  <div class="p-doc-status" [class.ok]="user.diplomaPath || user.diploma">{{ (user.diplomaPath ||
+                    user.diploma) ? 'Certified' : 'Required' }}</div>
+                </div>
+                <div class="p-doc-actions" *ngIf="user.diplomaPath || user.diploma" (click)="$event.stopPropagation()">
+                  <button class="p-action-btn" (click)="openPreview(user.diplomaPath || user.diploma)"><svg width="14"
+                      height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg></button>
+                  <button class="p-action-btn" (click)="downloadFile(user.diplomaPath || user.diploma)"><svg width="14"
+                      height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg></button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Location Card -->
+          <div class="p-card" *ngIf="user.address">
+            <div class="p-card-title">Address & Location</div>
+            <div class="p-establishment">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              {{ user.address }}
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+  </div>
+
+  <!-- ── Preview Modal ── -->
+  <div *ngIf="showPreviewModal" class="p-modal-overlay" (click)="closePreview()">
+    <div class="p-modal" (click)="$event.stopPropagation()">
+      <div class="p-modal-header">
+        <h2 class="p-modal-title">Document Preview</h2>
+        <button (click)="closePreview()" class="p-modal-close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-modal-body">
+        <iframe *ngIf="previewType === 'pdf'" [src]="previewUrl" class="p-iframe"></iframe>
+        <img *ngIf="previewType === 'image'" [src]="previewUrl" class="p-preview-img" />
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- CSS Animations -->
+<style>
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>

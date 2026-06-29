@@ -1,0 +1,37 @@
+import { environment } from '../../environments/environment';
+
+export const API_CONFIG = {
+  baseUrl: environment.apiBaseUrl,
+  endpoints: {
+    auth: '/api/auth',
+    referenceData: '/api/data',
+    users: '/api/users',
+    categories: '/api/categories',
+    products: '/api/products',
+    carts: '/api/carts',
+    orders: '/api/orders',
+    payments: '/api/payments',
+    adminInvoicePdf: '/api/admin/invoice-pdf-settings',
+    adminExternalProducts: '/api/admin/external-products',
+    adminTrainingProposals: '/api/admin/trainings/proposals',
+    teacherTrainings: '/api/teacher/trainings',
+    storeNotifications: '/api/store/notifications',
+    publicExternalProducts: '/api/public/external-products',
+    establishments: '/api/establishments',
+    departments: '/api/departments',
+    grades: '/api/grades',
+    rooms: '/api/rooms',
+    classes: '/api/classes',
+    teacherCourses: '/api/teacher-courses',
+    timeSlots: '/api/time-slots',
+    timetable: '/api/timetable',
+    mockStudents: '/api/mock-students',
+    attendance: '/api/attendance',
+    academicCalendar: '/api/academic-calendar',
+    calendar: '/api/calendar',
+    holidays: '/api/holidays',
+    ai: '/api/ai',
+    export: '/api/export',
+  },
+} as const;
+

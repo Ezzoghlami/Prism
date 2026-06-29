@@ -1,0 +1,66 @@
+<div class="space-y-6">
+  <div *ngIf="isLoading" class="py-12 flex flex-col items-center gap-4">
+    <div class="h-10 w-10 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
+    <span class="text-slate-400 font-black uppercase text-[10px] tracking-widest">Checking Inbox...</span>
+  </div>
+
+  <div *ngIf="!isLoading && invitations.length === 0" class="py-20 bg-white border border-slate-100 rounded-[3rem] flex flex-col items-center justify-center text-center space-y-4">
+    <div class="h-20 w-20 bg-slate-50 rounded-[2rem] flex items-center justify-center text-slate-200">
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+    </div>
+    <div>
+      <h4 class="text-slate-900 font-black text-lg">Your inbox is empty</h4>
+      <p class="text-slate-400 font-medium text-sm">You haven't received any event invitations yet.</p>
+    </div>
+  </div>
+
+  <div *ngFor="let invite of invitations" class="p-6 bg-white border border-slate-100 rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all animate-in fade-in slide-in-from-bottom-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="flex items-start gap-5">
+        <div class="h-14 w-14 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 flex-shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <h4 class="font-black text-slate-900 text-lg">{{ invite.title }}</h4>
+            <span class="px-2 py-0.5 bg-slate-100 text-slate-500 text-[9px] font-black uppercase rounded">{{ invite.roleInEvent }}</span>
+          </div>
+          <p class="text-sm text-slate-400 font-medium">Invited for {{ formatDate(invite.eventDate) }}</p>
+          <div class="mt-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-slate-600">
+            {{ invite.description || 'You are invited to join this event!' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <ng-container *ngIf="invite.participationStatus === 'PENDING'">
+          <ng-container *ngIf="isFutureEvent(invite.eventDate); else pastInvitation">
+            <ng-container *ngIf="!isCapacityFull(invite); else capacityFull">
+              <button (click)="respond(invite.invitationId, 'REJECTED')" class="px-6 py-3 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-rose-50 hover:text-rose-600 hover:border-rose-100 transition-all active:scale-95 text-sm">
+                Decline
+              </button>
+              <button (click)="respond(invite.invitationId, 'ACCEPTED')" class="px-6 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100 active:scale-95 text-sm">
+                Accept Invitation
+              </button>
+            </ng-container>
+            <ng-template #capacityFull>
+              <button (click)="onView(invite.eventId)" class="px-6 py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-100 active:scale-95 text-sm">
+                View Details
+              </button>
+            </ng-template>
+          </ng-container>
+          <ng-template #pastInvitation>
+            <button (click)="onView(invite.eventId)" class="px-6 py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-100 active:scale-95 text-sm">
+              View Details
+            </button>
+          </ng-template>
+        </ng-container>
+        <ng-container *ngIf="invite.participationStatus === 'ACCEPTED'">
+          <button (click)="onView(invite.eventId)" class="px-6 py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-100 active:scale-95 text-sm">
+            View Details
+          </button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

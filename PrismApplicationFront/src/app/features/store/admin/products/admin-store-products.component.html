@@ -1,0 +1,196 @@
+<div class="space-y-5">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 dark:text-white">Products</h1>
+      <p class="text-slate-500 dark:text-slate-400">Enterprise catalog management with stock, featured and quick actions.</p>
+    </div>
+    <div class="flex gap-2">
+      <button (click)="viewMode='table'" class="px-3 py-2 rounded-xl border text-xs font-bold" [class.bg-indigo-600]="viewMode==='table'" [class.text-white]="viewMode==='table'">Table</button>
+      <button (click)="viewMode='grid'" class="px-3 py-2 rounded-xl border text-xs font-bold" [class.bg-indigo-600]="viewMode==='grid'" [class.text-white]="viewMode==='grid'">Grid</button>
+      <button (click)="openCreate()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">Add Product</button>
+    </div>
+  </div>
+
+  <p *ngIf="message" class="text-sm text-emerald-600">{{ message }}</p>
+  <p *ngIf="error" class="text-sm text-rose-500">{{ error }}</p>
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="stat-card"><p>Total Active</p><strong>{{ totalElements }}</strong></div>
+    <div class="stat-card"><p>Featured</p><strong>{{ featuredCount }}</strong></div>
+    <div class="stat-card"><p>Low Stock</p><strong>{{ lowStockCount }}</strong></div>
+    <div class="stat-card"><p>Out Of Stock</p><strong>{{ outOfStockCount }}</strong></div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+    <input [(ngModel)]="search" (ngModelChange)="onFiltersChanged()" placeholder="Search by product/ref/category" class="px-3 py-2 border border-slate-200 rounded-xl md:col-span-2" />
+    <select [(ngModel)]="categoryId" (ngModelChange)="onFiltersChanged()" class="px-3 py-2 border border-slate-200 rounded-xl">
+      <option [ngValue]="0">All categories</option>
+      <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.nom }}</option>
+    </select>
+    <select [(ngModel)]="sort" (ngModelChange)="onFiltersChanged()" class="px-3 py-2 border border-slate-200 rounded-xl">
+      <option value="updatedAt,desc">Recently updated</option>
+      <option value="prix,asc">Price low to high</option>
+      <option value="prix,desc">Price high to low</option>
+      <option value="stock,desc">Stock high to low</option>
+    </select>
+  </div>
+
+  <div *ngIf="loading" class="overflow-x-auto border border-slate-200 rounded-2xl bg-white dark:bg-slate-950 loading-fade">
+    <div class="px-3 py-2 text-xs text-slate-500 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+      <svg class="spinner" viewBox="0 0 24 24" aria-hidden="true">
+        <circle class="spinner-track" cx="12" cy="12" r="10"></circle>
+        <path class="spinner-head" d="M22 12a10 10 0 0 1-10 10"></path>
+      </svg>
+      <span>Loading products...</span>
+    </div>
+    <table class="min-w-full text-sm">
+      <tbody>
+        <tr *ngFor="let row of [1,2,3,4]" class="border-t border-slate-100 dark:border-slate-800 animate-pulse">
+          <td colspan="6" class="px-3 py-4">
+            <div class="h-2.5 bg-slate-200 dark:bg-slate-700 rounded w-full"></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!loading && viewMode==='table'" class="overflow-x-auto border border-slate-200 rounded-2xl bg-white dark:bg-slate-950 content-fade">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 dark:bg-slate-900 text-xs uppercase text-slate-500">
+        <tr>
+          <th class="px-3 py-2 text-left">Product</th>
+          <th class="px-3 py-2 text-left">Category</th>
+          <th class="px-3 py-2 text-left">Price</th>
+          <th class="px-3 py-2 text-left">Stock</th>
+          <th class="px-3 py-2 text-left">Status</th>
+          <th class="px-3 py-2 text-left">Rating</th>
+          <th class="px-3 py-2 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of products" class="border-t border-slate-100 dark:border-slate-800">
+          <td class="px-3 py-2">
+            <div class="flex items-center gap-3">
+              <img *ngIf="resolveProductImageUrl(p.imageName) as img" [src]="img" class="h-10 w-10 rounded-lg object-cover border border-slate-200" />
+              <div>
+                <p class="font-semibold">{{ p.libelle }}</p>
+                <p class="text-xs text-slate-500">{{ p.ref }}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-3 py-2">{{ p.categorieNom || '-' }}</td>
+          <td class="px-3 py-2">{{ p.prix | number:'1.2-2' }}</td>
+          <td class="px-3 py-2">
+            <input #stockBox type="number" [value]="p.stock" min="0" class="w-20 px-2 py-1 border border-slate-200 rounded-lg text-xs" />
+          </td>
+          <td class="px-3 py-2 space-x-1">
+            <span class="badge" [ngClass]="stockBadgeClass(p)">
+              {{ stockBadgeLabel(p) }}
+            </span>
+            <span *ngIf="p.stock > 0 && p.stock < 5" class="badge bg-amber-100 text-amber-700">Stock faible</span>
+            <span class="badge" [ngClass]="p.featured ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700'">{{ p.featured ? 'FEATURED' : 'STANDARD' }}</span>
+            <span class="badge bg-slate-100 text-slate-700">{{ (p.ref || '').startsWith('EXT-') ? 'IMPORTED' : 'MANUAL' }}</span>
+          </td>
+          <td class="px-3 py-2">
+            <span class="text-xs font-semibold text-amber-600">
+              {{ (p.averageRating || 0) | number:'1.1-1' }} / 5
+            </span>
+            <span class="text-xs text-slate-500">({{ p.reviewCount || 0 }})</span>
+          </td>
+          <td class="px-3 py-2 text-right space-x-1">
+            <button (click)="saveStock(p, stockBox.valueAsNumber || 0)" class="btn-xs bg-emerald-100 text-emerald-700">Save stock</button>
+            <button (click)="toggleFeatured(p)" class="btn-xs bg-indigo-100 text-indigo-700">Toggle featured</button>
+            <button (click)="openReviews(p)" class="btn-xs bg-amber-100 text-amber-700">Reviews</button>
+            <button (click)="openEdit(p)" class="btn-xs bg-slate-100 text-slate-700">Edit</button>
+            <button (click)="deleteProduct(p.id)" class="btn-xs bg-rose-100 text-rose-700">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div *ngIf="!loading && viewMode==='table' && products.length===0" class="p-6 text-center border border-dashed border-slate-300 rounded-2xl text-slate-500">
+    No products found with current filters.
+  </div>
+
+  <div *ngIf="!loading && viewMode==='grid'" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 content-fade">
+    <div *ngFor="let p of products" class="p-4 border border-slate-200 rounded-2xl bg-white dark:bg-slate-950 space-y-2">
+      <img *ngIf="resolveProductImageUrl(p.imageName) as img" [src]="img" class="w-full h-36 object-cover rounded-xl border border-slate-200" />
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="font-semibold">{{ p.libelle }}</p>
+          <p class="text-xs text-slate-500">{{ p.categorieNom }} • {{ p.ref }}</p>
+        </div>
+        <span class="badge bg-indigo-100 text-indigo-700" *ngIf="p.featured">FEATURED</span>
+      </div>
+      <p class="text-sm font-bold">{{ p.prix | number:'1.2-2' }} TND • Stock {{ p.stock }}</p>
+      <div class="flex gap-2">
+        <button (click)="openEdit(p)" class="btn-xs bg-slate-100 text-slate-700">Edit</button>
+        <button (click)="toggleFeatured(p)" class="btn-xs bg-indigo-100 text-indigo-700">Featured</button>
+        <button (click)="deleteProduct(p.id)" class="btn-xs bg-rose-100 text-rose-700">Delete</button>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="!loading && viewMode==='grid' && products.length===0" class="p-6 text-center border border-dashed border-slate-300 rounded-2xl text-slate-500">
+    No products found with current filters.
+  </div>
+
+  <div class="flex items-center justify-between">
+    <p class="text-xs text-slate-500">Page {{ page + 1 }} / {{ totalPages }} · {{ totalElements }} products</p>
+    <div class="space-x-2">
+      <button (click)="setPage(page - 1)" [disabled]="page === 0" class="px-3 py-1 rounded-lg border text-xs font-bold disabled:opacity-40">Prev</button>
+      <button (click)="setPage(page + 1)" [disabled]="page >= totalPages - 1" class="px-3 py-1 rounded-lg border text-xs font-bold disabled:opacity-40">Next</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="reviewPanelOpen && reviewPanelProduct" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="w-full max-w-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 space-y-3">
+    <div class="flex items-center justify-between">
+      <h3 class="text-xl font-black">Reviews • {{ reviewPanelProduct.libelle }}</h3>
+      <button (click)="closeReviews()" class="px-3 py-1 rounded-lg border text-xs font-bold">Close</button>
+    </div>
+    <p *ngIf="reviewPanelLoading" class="text-sm text-slate-500">Loading reviews...</p>
+    <p *ngIf="reviewPanelError" class="text-sm text-rose-600">{{ reviewPanelError }}</p>
+    <div *ngIf="!reviewPanelLoading && reviewRows.length === 0" class="text-sm text-slate-500">No reviews for this product.</div>
+    <div class="space-y-2 max-h-80 overflow-auto" *ngIf="!reviewPanelLoading && reviewRows.length > 0">
+      <div *ngFor="let review of reviewRows" class="p-3 border border-slate-200 rounded-xl">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="font-semibold text-sm">{{ review.authorName }}</p>
+            <p class="text-xs text-slate-500">{{ review.updatedAt | date:'short' }}</p>
+          </div>
+          <div class="text-amber-500 text-sm"><span *ngFor="let _ of starsArray(review.rating)">★</span></div>
+        </div>
+        <p class="text-sm text-slate-600 mt-2">{{ review.comment || 'No comment.' }}</p>
+        <div class="flex justify-end mt-2">
+          <button (click)="deleteReviewAsAdmin(review.id)" class="btn-xs bg-rose-100 text-rose-700">Delete comment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showForm" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="w-full max-w-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 space-y-3">
+    <h3 class="text-xl font-black">{{ editing ? 'Edit Product' : 'Create Product' }}</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <input [(ngModel)]="form.libelle" placeholder="Label" class="field" />
+      <input [(ngModel)]="form.ref" placeholder="Reference" class="field" />
+      <input [(ngModel)]="form.prix" type="number" placeholder="Price" class="field" />
+      <input [(ngModel)]="form.stock" type="number" placeholder="Stock" class="field" />
+      <select [(ngModel)]="form.categorieId" class="field">
+        <option [ngValue]="0">Select category</option>
+        <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.nom }}</option>
+      </select>
+      <div class="flex items-center gap-2 px-3">
+        <input type="checkbox" [(ngModel)]="form.featured" id="featuredFlag" />
+        <label for="featuredFlag" class="text-sm font-medium">Featured product</label>
+      </div>
+      <input type="file" (change)="onImageSelected($event)" class="field md:col-span-2" />
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button (click)="closeForm()" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold">Cancel</button>
+      <button (click)="saveProduct()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold">Save</button>
+    </div>
+  </div>
+</div>

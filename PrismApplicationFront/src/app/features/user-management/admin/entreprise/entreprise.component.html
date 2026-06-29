@@ -1,0 +1,230 @@
+<div class="max-w-6xl mx-auto p-4 lg:p-8 animate-in fade-in slide-in-from-bottom-6 duration-700">
+
+  <!-- Back Button & Header -->
+  <div class="flex items-center gap-4 mb-10">
+    <button (click)="onCancel()" class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm hover:bg-slate-50 transition-all text-slate-500">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 tracking-tight">{{ isEdit ? 'Edit Company Profile' : 'Add New Company' }}</h1>
+      <p class="text-slate-500 font-medium tracking-tight">Configure company details, status, and legal documents</p>
+    </div>
+  </div>
+
+  <div class="bg-white flex flex-col m-0 p-0 overflow-hidden w-full shadow-2xl rounded-[2.5rem] border border-slate-100">
+
+    <!-- Error Message -->
+    <div *ngIf="errorMsg" class="m-6 p-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-2xl flex items-center gap-3 animate-in zoom-in">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span class="font-bold text-sm">{{ errorMsg }}</span>
+    </div>
+
+    <!-- Form Body -->
+    <div class="p-8 lg:p-12">
+      <form #entrepriseForm="ngForm" class="flex flex-col gap-10">
+
+        <!-- Logo & Summary (edit only) -->
+        <div *ngIf="isEdit" class="flex items-center gap-6 pb-8 border-b border-slate-100">
+          <div class="w-16 h-16 rounded-2xl border-4 border-white shadow-lg bg-violet-50 text-violet-600 flex items-center justify-center font-black text-xl overflow-hidden relative group">
+            <img *ngIf="logoPreview || form.logoPath" [src]="logoPreview || form.logoPath" class="w-full h-full object-cover transition-transform group-hover:scale-110" />
+            <span *ngIf="!logoPreview && !form.logoPath">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/><path d="M8 7V5a2 2 0 0 1 4 0v2"/></svg>
+            </span>
+          </div>
+          <div class="space-y-1">
+            <p class="text-xl font-black text-slate-900 tracking-tight">{{ form.nomE }}</p>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest transition-all"
+                [ngClass]="{
+                  'bg-amber-100 text-amber-700': form.statut === 'PENDING',
+                  'bg-emerald-100 text-emerald-700': form.statut === 'ACTIVE',
+                  'bg-rose-100 text-rose-700': form.statut === 'BLOCKED',
+                  'bg-slate-100 text-slate-700': form.statut === 'SUSPENDED'
+                }">{{ form.statut }}</span>
+              <span class="text-slate-400 text-xs font-bold">{{ form.secteurActiviteE }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1: Company Identity -->
+        <div class="space-y-8">
+          <div class="flex items-center gap-3">
+            <div class="p-2 bg-violet-50 text-violet-600 rounded-xl">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/><path d="M8 7V5a2 2 0 0 1 4 0v2"/></svg>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 tracking-tight">Company Identity</h3>
+          </div>
+
+          <!-- Logo Upload Block -->
+          <div class="flex items-start gap-6 p-5 bg-slate-50 rounded-2xl border border-slate-100">
+            <!-- Logo preview -->
+            <div class="relative flex-shrink-0">
+              <div class="w-[88px] h-[88px] rounded-2xl border-4 border-white shadow-lg bg-violet-50 text-violet-600 flex items-center justify-center font-black text-2xl overflow-hidden">
+                <img *ngIf="logoPreview || form.logoPath" [src]="logoPreview || form.logoPath" class="w-full h-full object-cover" />
+                <svg *ngIf="!logoPreview && !form.logoPath" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/><path d="M8 7V5a2 2 0 0 1 4 0v2"/></svg>
+              </div>
+              <!-- Camera badge -->
+              <button type="button" (click)="logoInput.click()"
+                      class="absolute bottom-0 right-0 w-7 h-7 bg-violet-600 rounded-full border-2 border-white flex items-center justify-center hover:bg-violet-700 transition-colors shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Upload zone -->
+            <div class="flex-1 min-w-0">
+              <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Company Logo</p>
+              <div class="file-zone cursor-pointer" (click)="logoInput.click()" [class.has-file]="!!logoFile">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[10px] font-black uppercase text-slate-400 tracking-wide">
+                    {{ logoFile ? 'Logo selected' : 'Browse file' }}
+                  </span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-violet-400">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                </div>
+                <p class="text-[10px] font-bold text-slate-600 truncate">
+                  {{ logoFile ? logoFile.name : 'Select PNG or JPG — max 2 MB' }}
+                </p>
+              </div>
+              <p class="text-[10px] text-slate-400 font-medium mt-1.5">Square image recommended · Transparent background preferred</p>
+              <input type="file" #logoInput class="hidden" (change)="onLogoSelected($event)" accept="image/*">
+            </div>
+          </div>
+
+          <!-- Company Text Fields -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">Company Name</label>
+              <input type="text" name="nomE" [(ngModel)]="form.nomE" required class="form-input" placeholder="e.g. Esprit Corp" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">Email</label>
+              <input type="email" name="emailE" [(ngModel)]="form.emailE" required email class="form-input" placeholder="contact@company.com" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">Phone Number</label>
+              <input type="text" name="telephoneE" [(ngModel)]="form.telephoneE" required pattern="^[0-9]{8}$" maxlength="8" #phoneModel="ngModel"
+                     class="form-input" [class.!border-rose-500]="phoneModel.invalid && phoneModel.touched"
+                     placeholder="e.g. 55123456" />
+              <div *ngIf="phoneModel.invalid && phoneModel.touched" class="text-[10px] text-rose-500 font-bold pl-1">
+                <span *ngIf="phoneModel.errors?.['required']">Phone is required.</span>
+                <span *ngIf="phoneModel.errors?.['pattern']">Must be exactly 8 digits.</span>
+              </div>
+            </div>
+            <div class="space-y-1.5 lg:col-span-2">
+              <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">Address</label>
+              <input type="text" name="adresseE" [(ngModel)]="form.adresseE" class="form-input" placeholder="Street, City, Country" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">Industry / Sector</label>
+              <select name="secteurActiviteE" [(ngModel)]="form.secteurActiviteE" required class="form-select">
+                <option value="" disabled selected>Select sector...</option>
+                <option value="IT">Information Technology</option>
+                <option value="FINANCE">Finance & Banking</option>
+                <option value="HEALTH">Healthcare</option>
+                <option value="EDUCATION">Education</option>
+                <option value="INDUSTRY">Industry & Manufacturing</option>
+                <option value="RETAIL">Retail & Commerce</option>
+                <option value="TELECOM">Telecommunications</option>
+                <option value="CONSULTING">Consulting</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div class="space-y-1.5 lg:col-span-3">
+              <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">Description</label>
+              <textarea name="descriptionE" [(ngModel)]="form.descriptionE" rows="3"
+                        class="form-input resize-none"
+                        placeholder="Brief description of the company's activities and mission..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Account & Security -->
+        <div class="space-y-8">
+          <div class="flex items-center gap-3">
+            <div class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.72V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.17a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 tracking-tight">Account & Security</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">Status</label>
+              <select name="statut" [(ngModel)]="form.statut" required class="form-select">
+                <option value="PENDING">Pending</option>
+                <option value="ACTIVE">Active</option>
+                <option value="BLOCKED">Blocked</option>
+                <option value="SUSPENDED">Suspended</option>
+              </select>
+            </div>
+            <div *ngIf="!isEdit" class="space-y-1.5">
+              <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">Password</label>
+              <input type="password" name="mdp" [(ngModel)]="form.mdp" required class="form-input" placeholder="••••••••" />
+              <p class="text-[9px] text-slate-400 font-bold pl-1">Min 8 chars, Uppercase, Lowercase, Number</p>
+            </div>
+            <div *ngIf="!isEdit" class="space-y-1.5">
+              <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">Confirm Password</label>
+              <input type="password" name="confirmMdp" [(ngModel)]="form.confirmMdp" required class="form-input" placeholder="••••••••" />
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Section 3: Legal Documents -->
+        <div class="space-y-8 animate-in slide-in-from-top-4 duration-500">
+          <div class="flex items-center gap-3">
+            <div class="p-2 bg-amber-50 text-amber-600 rounded-xl">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 tracking-tight">Legal Documents</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Legal Document -->
+            <div class="space-y-4">
+              <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">Legal Document</label>
+              <div class="file-zone cursor-pointer" (click)="legalDocInput.click()" [class.has-file]="!!legalDocFile || !!form.legalDocPath">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10px] font-black uppercase text-slate-400">{{ (legalDocFile || form.legalDocPath) ? 'Attached' : 'Browse PDF' }}</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-amber-400">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                </div>
+                <p class="text-[10px] font-bold text-slate-600 truncate">
+                  {{ legalDocFile ? legalDocFile.name : (form.legalDocPath ? getFileName(form.legalDocPath) : 'Business registration, RNE, etc.') }}
+                </p>
+                <input type="file" #legalDocInput class="hidden" (change)="onLegalDocSelected($event)" accept="application/pdf">
+              </div>
+              <p class="text-[10px] text-slate-400 font-medium pl-1">Business registration, RNE extract, or equivalent</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="mt-4 pt-8 border-t border-slate-100 flex items-center justify-end gap-4">
+          <button type="button" (click)="onCancel()" class="px-8 py-3 bg-slate-50 text-slate-600 font-bold rounded-2xl hover:bg-slate-100 transition-all shadow-sm">
+            Cancel
+          </button>
+          <button type="button" (click)="onSave()" [disabled]="loading || !entrepriseForm.valid"
+                  class="px-12 py-3 bg-violet-600 hover:bg-violet-700 text-white font-black rounded-2xl shadow-2xl shadow-violet-100 transition-all flex items-center gap-3 disabled:opacity-50 group">
+            <svg *ngIf="loading" class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span *ngIf="!loading">{{ isEdit ? 'Save Changes' : 'Register Company' }}</span>
+            <span *ngIf="loading">Processing...</span>
+            <svg *ngIf="!loading" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-1 transition-transform"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

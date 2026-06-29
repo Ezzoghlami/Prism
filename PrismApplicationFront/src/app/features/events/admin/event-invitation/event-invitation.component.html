@@ -1,0 +1,185 @@
+<div class="min-h-screen bg-slate-50/50 p-4 lg:p-8 font-inter pb-20">
+  <div class="max-w-7xl mx-auto space-y-8">
+
+    <!-- Top Progress/Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-1">
+        <h1 class="text-3xl font-black text-slate-900 tracking-tight font-outfit">Invitation Review</h1>
+        <p class="text-slate-400 font-bold text-xs uppercase tracking-widest">Step 4: Finalize & Send Participant
+          Invites</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <button (click)="goBack()"
+          class="px-5 py-3 bg-white text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50 shadow-sm font-black text-[10px] uppercase tracking-widest flex items-center gap-2 transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          Adjust Rules
+        </button>
+      </div>
+    </div>
+
+    <!-- Capacity Warning Banner -->
+
+
+    <!-- Success/Error Toast placeholders -->
+    <div *ngIf="successMessage"
+      class="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 flex items-center gap-3 animate-in fade-in">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669"
+        stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+      <span class="text-emerald-700 font-black text-xs uppercase tracking-widest">{{ successMessage }}</span>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div class="space-y-6">
+
+      <!-- Table Controls -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <!-- Tabs -->
+        <div class="flex bg-white/50 p-1.5 rounded-2xl border border-slate-100 w-fit">
+          <button (click)="activeTab = 'STUDENTS'"
+            [class]="'px-8 py-3 rounded-xl font-black text-[11px] uppercase tracking-widest transition-all ' + (activeTab === 'STUDENTS' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'text-slate-400 hover:text-slate-600')">
+            Students ({{ studentsList.length }})
+          </button>
+          <button (click)="activeTab = 'TEACHERS'"
+            [class]="'px-8 py-3 rounded-xl font-black text-[11px] uppercase tracking-widest transition-all ' + (activeTab === 'TEACHERS' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'text-slate-400 hover:text-slate-600')">
+            Faculty ({{ teachersList.length }})
+          </button>
+        </div>
+
+        <!-- Search & Info -->
+        <div class="flex items-center gap-4">
+          <div
+            class="text-[10px] font-black text-slate-400 bg-white px-4 py-3 rounded-xl border border-slate-100 shadow-sm flex gap-4">
+            <div>PARTICIPANTS: <span
+                [class.text-amber-600]="maxParticipants > 0 && totalParticipantsSelected > maxParticipants"
+                [class.text-indigo-600]="!(maxParticipants > 0 && totalParticipantsSelected > maxParticipants)">{{
+                totalParticipantsSelected }}</span> / {{ maxParticipants }}</div>
+            <div class="w-px h-3 bg-slate-100"></div>
+            <div>HOSTS: <span [class.text-amber-600]="maxHosts > 0 && totalHostsSelected > maxHosts"
+                [class.text-indigo-600]="!(maxHosts > 0 && totalHostsSelected > maxHosts)">{{ totalHostsSelected
+                }}</span> / {{ maxHosts }}</div>
+          </div>
+          <div class="relative w-64">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg"
+              width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="text" [(ngModel)]="searchQuery" placeholder="Search attendee..."
+              class="w-full pl-11 pr-4 py-3 bg-white border border-slate-100 rounded-xl text-xs font-bold placeholder:text-slate-300 focus:ring-4 focus:ring-indigo-50 outline-none transition-all shadow-sm">
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk Actions Toolbar -->
+      <div class="flex items-center justify-between px-2">
+        <div class="flex items-center gap-4">
+          <button (click)="toggleAll(true)"
+            class="text-[10px] font-black uppercase text-indigo-600 hover:scale-105 transition-all">Select All</button>
+          <div class="w-px h-3 bg-slate-200"></div>
+          <button (click)="toggleAll(false)"
+            class="text-[10px] font-black uppercase text-slate-400 hover:scale-105 transition-all">Deselect All</button>
+          <div class="w-px h-3 bg-slate-200"></div>
+          <button (click)="resetDescriptions()"
+            class="text-[10px] font-black uppercase text-slate-400 hover:scale-105 transition-all">Clear
+            Messages</button>
+        </div>
+      </div>
+
+      <!-- MAIN TABLE SECTION -->
+      <div
+        class="bg-white border border-slate-100 rounded-[3rem] shadow-sm overflow-hidden animate-in slide-in-from-bottom-8">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/50">
+                <th
+                  class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest w-16 text-center border-b border-slate-50">
+                  Incl.</th>
+                <th
+                  class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50">
+                  Attendee Details</th>
+                <th
+                  class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest w-48 border-b border-slate-50">
+                  Engagement Role</th>
+                <th
+                  class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50">
+                  Personalized Invitation Message</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50">
+              <tr *ngFor="let person of (activeTab === 'STUDENTS' ? filteredStudents : filteredTeachers)"
+                [class]="'group transition-all ' + (person.included ? 'bg-white' : 'bg-slate-50/40 opacity-60 grayscale')">
+                <td class="p-6 text-center">
+                  <input type="checkbox" [(ngModel)]="person.included"
+                    class="w-6 h-6 rounded-xl border-2 border-slate-200 text-indigo-600 focus:ring-0 transition-all cursor-pointer">
+                </td>
+                <td class="p-6">
+                  <div class="font-black text-slate-900 leading-tight group-hover:text-indigo-600 transition-colors">{{
+                    person.userFullName }}</div>
+                  <div class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-tighter">{{ person.userEmail
+                    }}</div>
+                </td>
+                <td class="p-6">
+                  <div class="relative">
+                    <select [(ngModel)]="person.roleInEvent"
+                      class="w-full bg-slate-50/80 border border-slate-100 rounded-2xl px-4 py-3 text-[11px] font-black text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-indigo-50 transition-all appearance-none cursor-pointer">
+                      <option value="PARTICIPANT">PARTICIPANT</option>
+                      <option value="HOST">HOST</option>
+                    </select>
+                    <svg class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                      xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </div>
+                </td>
+                <td class="p-6">
+                  <textarea [(ngModel)]="person.description" (ngModelChange)="onIndividualDescriptionChange(person)"
+                    placeholder="E.g. We would love to have your expertise at this event..."
+                    class="w-full bg-slate-50/80 border border-slate-100 rounded-2xl px-5 py-3 text-[11px] font-medium text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-indigo-50 transition-all resize-none h-14"></textarea>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="(activeTab === 'STUDENTS' ? filteredStudents : filteredTeachers).length === 0"
+          class="p-24 flex flex-col items-center justify-center text-center">
+          <div class="h-20 w-20 bg-slate-50 rounded-[2.5rem] flex items-center justify-center text-slate-300 mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </div>
+          <h4 class="text-slate-900 font-black text-lg">No matches found</h4>
+          <p class="text-slate-400 text-sm font-medium">Try broadening your search or adjust targeting rules.</p>
+        </div>
+      </div>
+
+      <!-- FINAL FOOTER ACTIONS -->
+      <div class="flex flex-col md:flex-row items-center justify-between gap-8 pt-8">
+        <div></div>
+
+        <button (click)="saveInvitations()" [disabled]="isSaving || totalSelected === 0"
+          class="px-14 py-5 bg-indigo-600 text-white rounded-[2rem] font-black uppercase tracking-[0.2em] text-[10px] hover:bg-emerald-600 hover:scale-105 active:scale-95 transition-all shadow-2xl shadow-indigo-200 flex items-center gap-4 disabled:opacity-30 disabled:scale-100 disabled:bg-slate-400">
+          <span *ngIf="!isSaving">Send {{ totalSelected }} Invitations</span>
+          <div *ngIf="isSaving" class="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          <svg *ngIf="!isSaving" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m22 2-7 20-4-9-9-4Z" />
+            <path d="M22 2 11 13" />
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,161 @@
+<div class="flex flex-col flex-auto min-w-0 bg-[#f8fafc]">
+    <!-- Deep Premium Header -->
+    <div class="relative bg-slate-900 overflow-hidden pb-24">
+        <!-- Abstract gradient background -->
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+CjxwYXRoIGQ9Ik0wIDBoNDB2NDBIMHoiIGZpbGw9Im5vbmUiLz4KPHBhdGggZD0iTTIwIDIwTDIwIDBMNDAgMjBMMjAgNDBMMCAyMHoiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wMikiLz4KPC9zdmc+')] opacity-20"></div>
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-sky-500/20 blur-[100px] pointer-events-none"></div>
+        <div class="absolute bottom-0 left-10 w-72 h-72 rounded-full bg-emerald-500/20 blur-[100px] pointer-events-none"></div>
+
+        <div class="relative flex flex-col w-full max-w-screen-2xl mx-auto px-8 sm:px-12 pt-12 pb-8">
+            <div class="flex flex-col sm:flex-row flex-auto sm:items-center justify-between min-w-0 gap-6">
+                <div class="flex-auto">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="px-3 py-1 bg-white/10 backdrop-blur-md border border-white/10 text-sky-300 text-[10px] font-bold uppercase tracking-widest rounded-full flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+                            Partner portal
+                        </div>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Live Stats</span>
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-none drop-shadow-sm">Company dashboard</h1>
+                    <p class="mt-4 text-slate-400 font-medium max-w-2xl text-sm leading-relaxed">Run hiring, review student engagement, and refine your internship listings in real time with advanced analytics.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="relative flex-auto -mt-16 pt-4 pb-16 z-10" *ngIf="data">
+        <div class="flex flex-col w-full max-w-screen-2xl mx-auto px-8 sm:px-12">
+
+            <!-- Premium Glass Filters -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                <div class="flex items-center gap-2 bg-white/80 backdrop-blur-md p-1.5 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/60 overflow-x-auto custom-scrollbar-hide">
+                    <button *ngFor="let m of months" 
+                            (click)="setMonth(m.value)"
+                            [class]="selectedMonth === m.value ? 'bg-slate-900 text-white shadow-md' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100/50'"
+                            class="px-4 py-2 text-[11px] font-bold uppercase tracking-widest rounded-xl transition-all duration-300 whitespace-nowrap">
+                        {{m.name}}
+                    </button>
+                </div>
+                <div class="flex items-center gap-2 bg-white/80 backdrop-blur-md p-1.5 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/60">
+                    <button *ngFor="let y of years"
+                            (click)="setYear(y)"
+                            [class]="selectedYear === y ? 'bg-sky-500 text-white shadow-md' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100/50'"
+                            class="px-5 py-2 text-[11px] font-bold rounded-xl transition-all">
+                        {{y}}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Grid - Floating effect -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full mb-10">
+                
+                <!-- Total Applied -->
+                <div class="bg-white shadow-[0_8px_30px_rgb(0,0,0,0.03)] rounded-[2rem] p-6 border border-slate-100 flex flex-col justify-between group hover:-translate-y-1 hover:shadow-sky-500/10 hover:border-sky-200 transition-all duration-300">
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Applicants</span>
+                        <div class="w-10 h-10 flex items-center justify-center bg-sky-50/50 text-sky-500 rounded-2xl group-hover:bg-sky-500 group-hover:text-white transition-colors duration-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-extrabold text-slate-900 tracking-tight">{{data.totals.applied}}</div>
+                        <p class="text-[11px] text-slate-500 font-medium mt-2 flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-sky-400"></span> Overall interest shown</p>
+                    </div>
+                </div>
+
+                <!-- % Accepted -->
+                <div class="bg-white shadow-[0_8px_30px_rgb(0,0,0,0.03)] rounded-[2rem] p-6 border border-slate-100 flex flex-col justify-between group hover:-translate-y-1 hover:shadow-emerald-500/10 hover:border-emerald-200 transition-all duration-300">
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Hires</span>
+                        <div class="w-10 h-10 flex items-center justify-center bg-emerald-50/50 text-emerald-500 rounded-2xl group-hover:bg-emerald-500 group-hover:text-white transition-colors duration-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-extrabold text-emerald-500 tracking-tight">{{data.percentages.accepted | number:'1.1-1'}}%</div>
+                        <p class="text-[11px] text-slate-500 font-medium mt-2 flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-emerald-400"></span> {{data.totals.accepted}} profile(s) selected</p>
+                    </div>
+                </div>
+
+                <!-- % Refused -->
+                <div class="bg-white shadow-[0_8px_30px_rgb(0,0,0,0.03)] rounded-[2rem] p-6 border border-slate-100 flex flex-col justify-between group hover:-translate-y-1 hover:shadow-rose-500/10 hover:border-rose-200 transition-all duration-300">
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Rejected</span>
+                        <div class="w-10 h-10 flex items-center justify-center bg-rose-50/50 text-rose-500 rounded-2xl group-hover:bg-rose-500 group-hover:text-white transition-colors duration-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-extrabold text-rose-500 tracking-tight">{{data.percentages.refused | number:'1.1-1'}}%</div>
+                        <p class="text-[11px] text-slate-500 font-medium mt-2 flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-rose-400"></span> {{data.totals.refused}} application(s) declined</p>
+                    </div>
+                </div>
+
+                <!-- % Pending -->
+                <div class="bg-white shadow-[0_8px_30px_rgb(0,0,0,0.03)] rounded-[2rem] p-6 border border-slate-100 flex flex-col justify-between group hover:-translate-y-1 hover:shadow-amber-500/10 hover:border-amber-200 transition-all duration-300">
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">To review</span>
+                        <div class="w-10 h-10 flex items-center justify-center bg-amber-50/50 text-amber-500 rounded-2xl group-hover:bg-amber-500 group-hover:text-white transition-colors duration-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-extrabold text-amber-500 tracking-tight">{{data.percentages.pending | number:'1.1-1'}}%</div>
+                        <p class="text-[11px] text-slate-500 font-medium mt-2 flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-amber-400"></span> {{data.totals.pending}} file(s) pending</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 w-full">
+
+                <!-- Daily Chart -->
+                <div class="xl:col-span-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.03)] rounded-[2.5rem] p-8 lg:p-10 border border-slate-100 flex flex-col">
+                    <div class="mb-8 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-900 tracking-tight">Daily activity</h3>
+                            <p class="text-sm text-slate-500 mt-1">Application flow for {{months[selectedMonth-1].name}}</p>
+                        </div>
+                        <div class="p-2 bg-slate-50 rounded-xl border border-slate-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        </div>
+                    </div>
+                    <div class="flex-auto h-[350px]">
+                        <canvas *ngIf="isBrowser"
+                            baseChart
+                            class="w-full"
+                            [data]="dailyChartData"
+                            [options]="dailyChartOptions"
+                            [type]="'line'">
+                        </canvas>
+                    </div>
+                </div>
+
+                <!-- Segmentation Donut Chart -->
+                <div class="xl:col-span-4 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.03)] rounded-[2.5rem] p-8 lg:p-10 border border-slate-100 flex flex-col">
+                    <div class="mb-8 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-900 tracking-tight">Breakdown</h3>
+                            <p class="text-sm text-slate-500 mt-1">Overall status of applications</p>
+                        </div>
+                        <div class="p-2 bg-slate-50 rounded-xl border border-slate-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                        </div>
+                    </div>
+                    <div class="flex-auto flex items-center justify-center relative h-[350px]">
+                        <canvas *ngIf="isBrowser"
+                            baseChart
+                            class="w-full"
+                            [data]="doughnutChartData"
+                            [options]="doughnutChartOptions"
+                            [plugins]="doughnutChartPlugins"
+                            [type]="'doughnut'">
+                        </canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

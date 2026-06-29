@@ -1,0 +1,202 @@
+<div class="min-h-screen bg-[#f8f9fb] text-slate-900 font-inter antialiased selection:bg-indigo-100 selection:text-indigo-700">
+  
+  <div class="max-w-7xl mx-auto p-6 md:p-12 space-y-12 animate-in fade-in duration-1000">
+    
+    <!-- Minimal Header -->
+    <header class="text-center space-y-2">
+      <h1 class="text-5xl font-black tracking-tight text-slate-900 font-outfit">
+        Internship<span class="text-indigo-600">AI</span>
+      </h1>
+      <p class="text-slate-500 font-medium text-lg italic">Artificial intelligence at the service of your future.</p>
+    </header>
+
+    <!-- Centered Form Hub (Preserved structure) -->
+    <div *ngIf="!recommendations.length && !loading" class="bg-white border border-slate-200 rounded-[3rem] p-10 shadow-xl shadow-slate-200/50 space-y-10 animate-in zoom-in-95 duration-500">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-6">
+        <h2 class="text-2xl font-black font-outfit text-slate-800">Your academic profile</h2>
+        <span class="px-4 py-1.5 bg-indigo-50 text-indigo-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-indigo-100">Expert Engine Active</span>
+      </div>
+
+      <form [formGroup]="aiForm" class="grid grid-cols-1 gap-8">
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-1.5">
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Institution</label>
+              <select formControlName="filiere" class="w-full bg-slate-50 border-none rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none">
+                <option value="" disabled>Select an institution</option>
+                <option *ngFor="let est of establishments" [value]="est.id">{{ est.name }}</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Major / Department</label>
+              <select formControlName="specialite" class="w-full bg-slate-50 border-none rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none">
+                <option value="" disabled>Select a department</option>
+                <option *ngFor="let dep of departments" [value]="dep.name">{{ dep.name }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Year</label>
+              <select formControlName="annee_univ" class="w-full bg-slate-50 border-none rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500/20 outline-none">
+                <option [value]="1">Year 1</option>
+                <option [value]="2">Year 2</option>
+                <option [value]="3">Year 3</option>
+                <option [value]="4">Year 4</option>
+                <option [value]="5">Year 5 (final project)</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Degree</label>
+              <select formControlName="niveau_etude" class="w-full bg-slate-50 border-none rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500/20 outline-none">
+                <option value="Licence">Licence</option>
+                <option value="Master">Master</option>
+                <option value="Ingenieur">Engineering</option>
+              </select>
+            </div>
+            <div class="md:col-span-2 space-y-1.5">
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Target domain</label>
+              <select formControlName="domain_recherche" class="w-full bg-slate-50 border-none rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500/20 outline-none">
+                <option value="Développement Web">Web development</option>
+                <option value="Data Science">Data science / AI</option>
+                <option value="Cybersécurité">Cybersecurity</option>
+                <option value="DevOps">DevOps &amp; cloud</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Project experience</label>
+            <select formControlName="experiences_projets" class="w-full bg-slate-50 border-none rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500/20 outline-none">
+              <option value="Aucun Projet">No major project</option>
+              <option value="Projets académiques simples">Academic projects</option>
+              <option value="Projet de fin d'études">Final project / long internship</option>
+              <option value="Projets réels et Open Source">Complex real-world projects</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Technical skills</label>
+            <textarea formControlName="competences_prog" rows="2" class="w-full bg-slate-50 border-none rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 placeholder:text-slate-300 focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none outline-none" placeholder="Java, Angular, Python..."></textarea>
+          </div>
+
+          <div class="flex gap-4">
+            <label class="flex-1 flex items-center gap-3 p-4 bg-slate-50 rounded-2xl cursor-pointer hover:bg-slate-100 transition-colors border border-transparent hover:border-indigo-100">
+              <input type="checkbox" formControlName="certifications" class="w-5 h-5 rounded-md border-none text-indigo-600 focus:ring-indigo-500">
+              <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Certifications</span>
+            </label>
+            <label class="flex-1 flex items-center gap-3 p-4 bg-slate-50 rounded-2xl cursor-pointer hover:bg-slate-100 transition-colors border border-transparent hover:border-indigo-100">
+              <input type="checkbox" formControlName="stages_precedents" class="w-5 h-5 rounded-md border-none text-indigo-600 focus:ring-indigo-500">
+              <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Past internships</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex justify-center pt-6">
+          <button (click)="getRecommendations()" [disabled]="aiForm.invalid || loading" 
+                  class="px-12 py-4 bg-slate-900 hover:bg-indigo-600 disabled:opacity-30 text-white font-black rounded-2xl transition-all shadow-xl active:scale-95 flex items-center justify-center gap-3 text-sm uppercase tracking-widest">
+            <span *ngIf="loading" class="animate-spin h-4 w-4 border-2 border-white/30 border-t-white rounded-full"></span>
+            {{ loading ? 'Analyzing...' : 'Find my opportunities' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- MODERN RESULTS DISPLAY -->
+    <div *ngIf="recommendations.length || loading" class="space-y-12 animate-in slide-in-from-bottom-12 duration-700">
+      
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6 bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-6">
+          <div class="h-16 w-16 bg-indigo-600 rounded-3xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div>
+            <h2 class="text-3xl font-black text-slate-900 font-outfit"><span class="text-indigo-600">AI</span> recommendations</h2>
+            <p class="text-slate-500 font-medium">Here are the best matches we found for you.</p>
+          </div>
+        </div>
+        <button (click)="resetForm()" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-all text-sm flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.3-4.3"/><circle cx="10" cy="10" r="7"/><path d="M10 7v6"/><path d="M7 10h6"/></svg>
+          Adjust profile
+        </button>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div *ngFor="let i of [1,2,3,4]" class="h-80 bg-white border border-slate-100 rounded-[3rem] animate-pulse"></div>
+      </div>
+
+      <!-- Result Grid -->
+      <div *ngIf="!loading" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div *ngFor="let rec of recommendations; let i = index" 
+             class="group relative bg-white border border-slate-200 rounded-[3rem] p-1 shadow-sm hover:shadow-2xl hover:border-indigo-500/30 transition-all duration-500">
+          
+          <div class="bg-white rounded-[2.8rem] p-8 md:p-10 space-y-8 h-full flex flex-col">
+            
+            <!-- Card Header: Match & Source -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="h-10 w-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-black text-xs border border-indigo-100">
+                  #{{i + 1}}
+                </div>
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">{{rec.source}}</span>
+              </div>
+              <div class="relative">
+                <div class="text-3xl font-black font-outfit text-indigo-600">{{rec.pourcentage}}%</div>
+                <div class="text-[9px] font-bold text-slate-400 uppercase tracking-tighter text-right">Matching</div>
+              </div>
+            </div>
+
+            <!-- Main Content: Title & Company -->
+            <div class="flex-1 space-y-4">
+              <div class="space-y-1">
+                <h3 class="text-2xl font-black text-slate-900 font-outfit leading-tight group-hover:text-indigo-600 transition-colors">{{rec.titre}}</h3>
+                <div class="flex items-center gap-2">
+                  <div class="h-5 w-5 bg-indigo-600 rounded-lg flex items-center justify-center text-[10px] font-black text-white uppercase">{{rec.entreprise.charAt(0)}}</div>
+                  <p class="text-lg font-bold text-indigo-600/80">{{rec.entreprise}}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span class="text-xs font-bold uppercase tracking-widest">{{rec.ville}}</span>
+              </div>
+
+              <!-- Tech Highlights -->
+              <div class="flex flex-wrap gap-2 pt-2">
+                <span *ngFor="let pf of rec.points_forts" class="px-3 py-1 bg-green-50 text-green-600 text-[10px] font-black uppercase rounded-lg border border-green-100">
+                  {{pf}}
+                </span>
+                <span *ngFor="let cm of rec.competences_manquantes" class="px-3 py-1 bg-slate-50 text-slate-400 text-[10px] font-black uppercase rounded-lg">
+                  {{cm}}
+                </span>
+              </div>
+            </div>
+
+            <!-- AI Insight Box -->
+            <div class="bg-indigo-50/50 rounded-2xl p-5 border border-indigo-100/50 relative overflow-hidden group/insight">
+              <div class="absolute right-0 top-0 opacity-10 group-hover/insight:opacity-20 transition-opacity">
+                <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              </div>
+              <span class="text-[9px] font-black text-indigo-400 uppercase tracking-widest mb-1 block">AI insight</span>
+              <p class="text-xs text-indigo-900/70 font-medium italic leading-relaxed">
+                "{{rec.conseil}}"
+              </p>
+            </div>
+
+            <!-- CTA -->
+            <a [href]="rec.lien" target="_blank" 
+               class="w-full py-4 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-black rounded-2xl text-center transition-all uppercase tracking-widest shadow-lg active:scale-[0.98] flex items-center justify-center gap-3">
+              Apply on {{rec.source}}
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>

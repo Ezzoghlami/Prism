@@ -1,0 +1,200 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-color: #FDFBF7;
+  --sidebar-bg: #FFFFFF;
+  --primary-color: #1E3A8A;
+  --accent-color: #F59E0B;
+  --success-color: #10B981;
+  --error-color: #EF4444;
+  --warning-color: #F59E0B;
+  --text-main: #0F172A;
+  --text-muted: #64748B;
+  --border-color: #E2E8F0;
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+.dark {
+  --bg-color: #020617;
+  --sidebar-bg: #020617;
+  --text-main: #E2E8F0;
+  --text-muted: #94A3B8;
+  --border-color: #1E293B;
+  --glass-bg: rgba(15, 23, 42, 0.6);
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1,
+h2,
+h3,
+.premium-card {
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Global Utility Classes */
+.premium-card {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark .premium-card {
+  background: #0f172a;
+  border-color: #1e293b;
+  box-shadow: 0 10px 25px -12px rgba(0, 0, 0, 0.65);
+}
+
+.premium-card:hover {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.glassmorphism {
+  background: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Status & Animation Utilities */
+@keyframes pulse-red {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+  }
+
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+.animate-pulse-red {
+  animation: pulse-red 2s infinite;
+}
+
+.badge-green {
+  @apply bg-emerald-50 text-emerald-600 border border-emerald-100;
+}
+
+.badge-red {
+  @apply bg-rose-50 text-rose-600 border border-rose-100;
+}
+
+.badge-amber {
+  @apply bg-amber-50 text-amber-600 border border-amber-100;
+}
+
+/* Global Form Utilities */
+.form-input,
+.form-select {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  background-color: #ffffff;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 1rem;
+  color: #0f172a;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  outline: none;
+}
+
+.dark .form-input,
+.dark .form-select {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.form-input::placeholder {
+  color: #94a3b8;
+}
+
+.dark .form-input::placeholder,
+.dark .form-select::placeholder {
+  color: #64748b;
+}
+
+.form-input:focus,
+.form-select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+  background-color: #ffffff;
+}
+
+.dark .form-input:focus,
+.dark .form-select:focus {
+  background-color: #0f172a;
+}
+
+.form-select.ng-invalid.ng-touched,
+.form-input.ng-invalid.ng-touched {
+  border-color: #f43f5e;
+  box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.1);
+}
+
+.file-zone {
+  position: relative;
+  border: 2px dashed rgba(148, 163, 184, 0.2);
+  border-radius: 1.25rem;
+  padding: 1rem;
+  background-color: #f8fafc;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.dark .file-zone {
+  border-color: #334155;
+  background-color: #0b1220;
+}
+
+.file-zone:hover {
+  background-color: #f1f5f9;
+  border-color: #6366f1;
+}
+
+.dark .file-zone:hover {
+  background-color: #111827;
+  border-color: #6366f1;
+}
+
+.file-zone.has-file {
+  border-style: solid;
+  border-color: rgba(99, 102, 241, 0.3);
+  background-color: rgba(99, 102, 241, 0.03);
+}
+
+.dark .badge-green {
+  @apply bg-emerald-950/40 text-emerald-300 border border-emerald-800;
+}
+
+.dark .badge-red {
+  @apply bg-rose-950/40 text-rose-300 border border-rose-800;
+}
+
+.dark .badge-amber {
+  @apply bg-amber-950/40 text-amber-300 border border-amber-800;
+}

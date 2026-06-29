@@ -1,0 +1,174 @@
+<div class="overflow-x-auto bg-white rounded-b-[2rem] shadow-sm pb-2">
+  <table class="min-w-full divide-y divide-slate-100">
+    <thead class="bg-white">
+      <tr>
+        <th scope="col" class="px-8 py-5 text-left text-xs font-black text-slate-500 uppercase tracking-wider">{{ 'User' | translate }}</th>
+        <th scope="col" class="px-8 py-5 text-left text-xs font-black text-slate-500 uppercase tracking-wider">{{ 'Name' | translate }}</th>
+        <th scope="col" class="px-8 py-5 text-left text-xs font-black text-slate-500 uppercase tracking-wider">{{ 'Email' | translate }}</th>
+        <th scope="col" class="px-8 py-5 text-left text-xs font-black text-slate-500 uppercase tracking-wider">{{ roleLabel | translate }}</th>
+        <th scope="col" class="px-8 py-5 text-left text-xs font-black text-slate-500 uppercase tracking-wider">{{ 'Status' | translate }}</th>
+        <th scope="col" class="px-8 py-5 text-left text-xs font-black text-slate-500 uppercase tracking-wider">{{ 'ID' | translate }}</th>
+        <th scope="col" class="px-8 py-5 text-right text-xs font-black text-slate-500 uppercase tracking-wider">{{ 'Actions' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody class="bg-white divide-y divide-slate-50">
+<tr *ngFor="let row of paginatedData">        <td class="px-8 py-4 whitespace-nowrap">
+          <div class="flex items-center">
+            <div class="h-10 w-10 flex-shrink-0 relative">
+               <img *ngIf="row.photo" class="h-10 w-10 rounded-full object-cover shadow-sm" [src]="row.photo" alt="">
+                <div *ngIf="!row.photo" class="h-10 w-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm border border-blue-100 shadow-sm">
+                  {{ getInitials(row) }}
+                </div>
+            </div>
+          </div>
+        </td>
+        <td class="px-8 py-4 whitespace-nowrap">
+          <div class="text-sm font-bold text-slate-800">{{ row.name || (row.prenom + ' ' + row.nom) }}</div>
+        </td>
+        <td class="px-8 py-4 whitespace-nowrap">
+          <div class="text-sm text-slate-500">{{ row.email }}</div>
+        </td>
+        <td class="px-8 py-4 whitespace-nowrap">
+  <span class="font-bold text-xs uppercase tracking-wide"
+      [ngClass]="{
+        'text-red-600': row.role === 'ADMIN',
+        'text-green-600': row.role === 'ETUDIANT' || row.role === 'STUDENT',
+        'text-blue-600': row.role === 'ENSEIGNANT' || row.role === 'TEACHER'
+      }">
+  {{ row.role | translate }}
+</span>
+</td>
+        <td class="px-8 py-4 whitespace-nowrap">
+  <span
+    class="px-3 py-1 inline-flex text-[11px] leading-5 font-black uppercase tracking-widest rounded-lg border"
+    [ngClass]="{
+      'bg-emerald-100 text-emerald-700 border-emerald-600': row.statut === 'ACTIVE',
+      'bg-yellow-100 text-yellow-700 border-yellow-500': row.statut === 'PENDING',
+      'bg-red-100 text-red-800 border-red-700': row.statut === 'BLOCKED',
+      'bg-gray-100 text-gray-700 border-gray-500': row.statut === 'SUSPENDED'
+    }"
+  >
+    {{ (row.statut || row.status) | translate }}
+  </span>
+</td>
+        <td class="px-8 py-4 whitespace-nowrap text-sm text-slate-500 font-medium">
+          {{ row.matricule || '' }}
+        </td>
+       <td class="px-8 py-4 whitespace-nowrap text-sm font-medium">
+  <div class="flex items-center justify-between">
+
+    <!-- ✅ LEFT SIDE (Approve / Reject vertical) -->
+    <div class="flex flex-col gap-1 items-start" *ngIf="(showApprove || showReject) && (row.statut === 'PENDING' || row.status === 'PENDING')">
+
+      <!-- APPROVE -->
+      <button *ngIf="showApprove"
+        (click)="approve.emit(row)"
+        class="px-2 py-1 text-xs font-bold rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border border-emerald-200 w-full text-left">
+        ✔ Approve
+      </button>
+
+      <!-- REJECT -->
+      <button *ngIf="showReject"
+        (click)="reject.emit(row)"
+        class="px-2 py-1 text-xs font-bold rounded-lg bg-red-100 text-red-700 hover:bg-red-200 border border-red-200 w-full text-left">
+        ✖ Reject
+      </button>
+
+    </div>
+
+    <!-- 👉 RIGHT SIDE (icons) -->
+    <div class="flex items-center gap-3 text-slate-400">
+
+      <!-- VIEW -->
+      <button *ngIf="showView" (click)="view.emit(row)"
+        class="hover:text-indigo-600 transition-colors p-2 hover:bg-white rounded-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </button>
+
+      <!-- EDIT -->
+      <button *ngIf="showEdit" (click)="edit.emit(row)"
+        class="hover:text-slate-800 transition-colors p-2 hover:bg-white rounded-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+          <path d="m15 5 4 4"></path>
+        </svg>
+      </button>
+
+      <!-- DELETE -->
+      <button *ngIf="showDelete" (click)="delete.emit(row)"
+        class="hover:text-rose-500 transition-colors p-2 hover:bg-white rounded-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M3 6h18"></path>
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+        </svg>
+      </button>
+
+    </div>
+
+  </div>
+</td>
+    </tbody>
+  </table>
+  
+  <!-- Pagination -->
+<div class="flex items-center justify-end px-8 py-5 border-t border-slate-100 bg-white rounded-b-[2rem] mt-2">
+
+  <div class="flex items-center gap-6 text-sm text-slate-500">
+
+    <!-- Items per page -->
+    <div class="flex items-center gap-3">
+      <span class="font-medium">{{ 'ItemsPerPage' | translate }}</span>
+
+      <select
+        [(ngModel)]="pageSize"
+        (change)="pageIndex = 0"
+        class="border border-slate-200 rounded-lg py-1.5 px-2 bg-slate-50 text-slate-700 font-bold">
+
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+      </select>
+    </div>
+
+    <!-- Range display -->
+    <span class="font-bold text-slate-700 mx-2">
+      {{ startIndex + 1 }} - {{ endIndex }} of {{ data.length }}
+    </span>
+
+    <!-- Navigation buttons -->
+    <div class="flex items-center gap-1">
+
+      <!-- Previous -->
+      <button
+        (click)="prevPage()"
+        [disabled]="pageIndex === 0"
+        class="p-1.5 rounded-lg hover:bg-slate-100 transition-colors text-slate-400 hover:text-slate-700 disabled:opacity-40">
+
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </button>
+
+      <!-- Next -->
+      <button
+        (click)="nextPage()"
+        [disabled]="(pageIndex + 1) * pageSize >= data.length"
+        class="p-1.5 rounded-lg hover:bg-slate-100 transition-colors text-slate-400 hover:text-slate-700 disabled:opacity-40">
+
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>
+
+    </div>
+
+  </div>
+</div>

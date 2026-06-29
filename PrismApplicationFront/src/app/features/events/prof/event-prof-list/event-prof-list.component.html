@@ -1,0 +1,125 @@
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-12">
+  <div *ngIf="isLoading" class="col-span-full py-20 flex flex-col items-center gap-4">
+    <div class="h-10 w-10 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
+    <span class="text-slate-400 font-black uppercase text-[10px] tracking-widest">Loading Catalog...</span>
+  </div>
+
+  <div *ngIf="!isLoading && events.length === 0" class="col-span-full py-20 bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-[3rem] flex flex-col items-center justify-center text-center space-y-4">
+    <div class="h-20 w-20 bg-slate-50 dark:bg-slate-900 rounded-[2rem] flex items-center justify-center text-slate-200">
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+    </div>
+    <div>
+      <h4 class="text-slate-900 dark:text-white font-black text-lg">No events available</h4>
+      <p class="text-slate-400 font-medium text-sm">Check back later for new campus activities!</p>
+    </div>
+  </div>
+
+  <div *ngFor="let event of events" class="group bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500">
+    <!-- Image Header -->
+    <div class="relative h-56 overflow-hidden">
+      <img [src]="event.imageUrl || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800'" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-60"></div>
+      
+      <!-- Date Badge -->
+      <div class="absolute top-4 left-4 h-16 w-14 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center shadow-lg border border-white/20">
+        <span class="text-[10px] font-black text-indigo-600 dark:text-indigo-400">{{ getMonth(event.eventDate) }}</span>
+        <span class="text-xl font-black text-slate-900 dark:text-white">{{ getDay(event.eventDate) }}</span>
+      </div>
+
+      <!-- Type Badge -->
+      <div class="absolute top-4 right-4 px-3 py-1 bg-white/20 backdrop-blur-md border border-white/30 rounded-full text-[9px] font-black uppercase text-white tracking-widest">
+        {{ event.type }}
+      </div>
+
+      <!-- Past Event Overlay -->
+      <div *ngIf="!isFutureEvent(event)" class="absolute inset-0 bg-slate-900/50 flex items-center justify-center">
+        <span class="px-4 py-2 bg-slate-900/80 backdrop-blur-md border border-slate-700/50 rounded-xl text-xs font-black text-slate-300 uppercase tracking-widest">Event Ended</span>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="p-8 space-y-4">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 text-[10px] font-black uppercase rounded-lg border border-indigo-100 dark:border-indigo-900/50">{{ event.establishmentName }}</span>
+            <span *ngIf="event.isPaid" class="px-2.5 py-0.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 text-[10px] font-black uppercase rounded-lg border border-emerald-100 dark:border-emerald-900/50">{{ event.pricePerTicket }} TND</span>
+        </div>
+        <h3 class="text-xl font-black text-slate-900 dark:text-white group-hover:text-indigo-600 transition-colors line-clamp-1 font-outfit">{{ event.title }}</h3>
+      </div>
+      
+      <p class="text-slate-400 dark:text-slate-500 text-sm font-medium line-clamp-2 leading-relaxed">
+        {{ event.description || 'No description provided.' }}
+      </p>
+
+      <!-- Hosts -->
+      <div class="space-y-3" *ngIf="event.maxHosts && event.maxHosts > 0">
+         <div class="flex justify-between items-end">
+           <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Hosts / Speakers</div>
+           <div class="text-xl font-black text-slate-900 dark:text-white leading-none">
+             {{ event.acceptedHosts }} <span class="text-sm text-slate-400">/ {{ event.maxHosts }}</span>
+           </div>
+         </div>
+         <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+           <div class="bg-slate-800 dark:bg-slate-400 h-2.5 rounded-full" [style.width]="(event.acceptedHosts / (event.maxHosts || 1)) * 100 + '%'"></div>
+         </div>
+      </div>
+
+      <div class="pt-4 flex items-center justify-between">
+        <div class="flex items-center gap-2 text-slate-400">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <span class="text-xs font-bold">{{ event.acceptedParticipants }}/{{ event.maxParticipants }} RSVPed</span>
+        </div>
+
+        <!-- TARGETED Event (Pending Invite) -->
+        <ng-container *ngIf="event.participationStatus === 'PENDING' && isFutureEvent(event); else checkRegistered">
+          <button (click)="onView(event.eventId)" class="px-6 py-2.5 bg-amber-500 text-white font-bold rounded-xl hover:bg-amber-600 transition-all active:scale-95 text-xs shadow-lg shadow-amber-200 dark:shadow-none">
+            Respond to Invitation
+          </button>
+        </ng-container>
+        
+        <ng-template #checkRegistered>
+          <!-- Already registered (participant or host) → View Details -->
+          <ng-container *ngIf="event.participant || event.host || event.participationStatus === 'ACCEPTED'; else checkPublic">
+            <button (click)="onView(event.eventId)" class="px-6 py-2.5 bg-slate-900 dark:bg-slate-800 text-white font-bold rounded-xl hover:bg-slate-800 transition-all active:scale-95 text-xs shadow-lg shadow-slate-200 dark:shadow-none">
+              View Details
+            </button>
+          </ng-container>
+        </ng-template>
+
+        <ng-template #checkPublic>
+          <ng-container *ngIf="event.visibility === 'PUBLIC' && event.status === 'PUBLISHED' && !event.participant && !event.host && !event.invitedAsHost && !event.invitedAsParticipant && event.participationStatus !== 'REJECTED'; else defaultView">
+            <!-- PUBLIC Event: Register Now (only if future + capacity available) -->
+            <button
+              *ngIf="isFutureEvent(event) && !isCapacityFull(event)"
+              (click)="onView(event.eventId)"
+              class="px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all active:scale-95 text-xs shadow-lg shadow-indigo-200 dark:shadow-none">
+              Register Now
+            </button>
+
+            <!-- Capacity Full -->
+            <button
+              *ngIf="isFutureEvent(event) && isCapacityFull(event)"
+              disabled
+              class="px-6 py-2.5 bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 font-bold rounded-xl text-xs cursor-not-allowed opacity-60">
+              Fully Booked
+            </button>
+
+            <!-- Past event -->
+            <button
+              *ngIf="!isFutureEvent(event)"
+              (click)="onView(event.eventId)"
+              class="px-6 py-2.5 bg-slate-900 dark:bg-slate-800 text-white font-bold rounded-xl hover:bg-slate-800 transition-all active:scale-95 text-xs shadow-lg shadow-slate-200 dark:shadow-none">
+              View Details
+            </button>
+          </ng-container>
+        </ng-template>
+
+        <ng-template #defaultView>
+          <button (click)="onView(event.eventId)" class="px-6 py-2.5 bg-slate-900 dark:bg-slate-800 text-white font-bold rounded-xl hover:bg-slate-800 transition-all active:scale-95 text-xs shadow-lg shadow-slate-200 dark:shadow-none">
+            View Details
+          </button>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>

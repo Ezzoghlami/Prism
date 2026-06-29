@@ -1,0 +1,94 @@
+<div class="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden animate-in fade-in duration-500 max-w-5xl mx-auto min-h-[80vh] flex flex-col">
+    <!-- Header -->
+    <div class="p-8 bg-slate-900 text-white flex items-center gap-6 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-indigo-400 via-transparent to-transparent"></div>
+        
+        <button (click)="retourListe()" 
+                class="p-2.5 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/5 relative z-10">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        </button>
+        
+        <div class="relative z-10">
+            <h2 class="text-2xl font-extrabold tracking-tight">Request from {{ demande?.nomEtPrenom }}</h2>
+            <div class="flex items-center gap-4 mt-1 text-slate-400 text-xs font-bold uppercase tracking-widest">
+                <span>{{ demande?.email }}</span>
+                <span class="w-1.5 h-1.5 bg-slate-700 rounded-full"></span>
+                <span>{{ demande?.telephone }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="loading" class="flex-auto flex items-center justify-center p-20">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600"></div>
+    </div>
+    
+    <div *ngIf="error" class="m-8 p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900 rounded-2xl text-rose-700 dark:text-rose-300 text-sm font-bold flex items-center gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        {{ error }}
+    </div>
+
+    <div *ngIf="!loading && !error && demande" class="p-8 flex flex-col flex-auto">
+        
+        <!-- Project Details Card -->
+        <div class="bg-slate-50/50 dark:bg-slate-800/50 rounded-[2rem] p-8 border border-slate-100 dark:border-slate-700 mb-8 font-bold">
+            <div class="mb-6">
+                <span class="block text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5">Project Topic</span>
+                <h3 class="text-xl font-extrabold text-slate-900 dark:text-slate-100 leading-tight italic">{{ demande.titreProjet || 'Internship' }}</h3>
+            </div>
+            
+            <div>
+                <span class="block text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5 font-bold">Work Description</span>
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed font-medium italic">{{ demande.description || 'No description provided.' }}</p>
+            </div>
+        </div>
+
+        <!-- CV Header & Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-6">
+            <div class="flex items-center gap-4">
+                <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">Resume</h3>
+                    <p class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase italic mt-0.5">Review the student's qualifications</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <ng-container *ngIf="demande.statusProf === 'EN_ATTENTE'">
+                    <button (click)="refuser()" 
+                            class="px-6 py-2.5 bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-300 text-sm font-bold rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all shadow-sm">
+                        Decline
+                    </button>
+                    <button (click)="accepter()" 
+                            class="px-6 py-2.5 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100">
+                        Accept Supervision
+                    </button>
+                </ng-container>
+                
+                <div *ngIf="demande.statusProf !== 'EN_ATTENTE'" class="flex items-center gap-2">
+                    <span *ngIf="demande.statusProf === 'ACCEPTEE'" class="px-4 py-2 bg-emerald-100 text-emerald-700 text-xs font-extrabold rounded-full uppercase tracking-wider border border-emerald-200/50 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Accepted
+                    </span>
+                    <span *ngIf="demande.statusProf === 'REFUSEE'" class="px-4 py-2 bg-rose-100 text-rose-700 text-xs font-extrabold rounded-full uppercase tracking-wider border border-rose-200/50 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+                        Declined
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CV Viewer -->
+        <div class="flex-auto h-[1000px] mb-8">
+            <div *ngIf="!safeCvUrl" class="h-full flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-[2rem] p-10 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-slate-300 mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <div class="text-slate-500 dark:text-slate-400 font-bold italic">No resume was provided or the format is invalid.</div>
+            </div>
+            
+            <div *ngIf="safeCvUrl" class="h-full border border-slate-100 rounded-[2rem] overflow-hidden shadow-inner bg-slate-800">
+                <iframe [src]="safeCvUrl" class="w-full h-full border-none"></iframe>
+            </div>
+        </div>
+    </div>
+</div>

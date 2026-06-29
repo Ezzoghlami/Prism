@@ -1,0 +1,56 @@
+<section class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Training Sales Dashboard</h2>
+    <button class="btn btn-outline-primary btn-sm" (click)="load()">Refresh</button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+  <div *ngIf="loading" class="card card-body">Loading...</div>
+
+  <ng-container *ngIf="!loading && data as d">
+    <div class="row g-3 mb-3">
+      <div class="col-md-3"><div class="card card-body"><strong>Total proposals:</strong> {{ d.totalProposals }}</div></div>
+      <div class="col-md-3"><div class="card card-body"><strong>On sale:</strong> {{ d.onSaleCount }}</div></div>
+      <div class="col-md-3"><div class="card card-body"><strong>Total sales:</strong> {{ d.totalSales }}</div></div>
+      <div class="col-md-3"><div class="card card-body"><strong>Total revenue:</strong> {{ d.totalRevenue | currency:'TND':'symbol':'1.2-2' }}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Trainings performance</div>
+      <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+          <thead>
+          <tr>
+            <th>Training</th>
+            <th>Status</th>
+            <th>Sales</th>
+            <th>Revenue</th>
+            <th>Rejection reason</th>
+            <th>Buyers</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let row of d.items; trackBy: trackByProposal">
+            <td>{{ row.title }}</td>
+            <td>{{ row.status }}</td>
+            <td>{{ row.salesCount }}</td>
+            <td>{{ row.revenue | currency:'TND':'symbol':'1.2-2' }}</td>
+            <td>{{ row.rejectionReason || '-' }}</td>
+            <td>
+              <span *ngIf="!row.buyers?.length">-</span>
+              <ul *ngIf="row.buyers?.length" class="mb-0 ps-3">
+                <li *ngFor="let buyer of row.buyers">
+                  {{ buyer.fullName || 'Student' }} ({{ buyer.email }}) - Qty: {{ buyer.quantity }}, Amount: {{ buyer.amount | currency:'TND':'symbol':'1.2-2' }}
+                </li>
+              </ul>
+            </td>
+          </tr>
+          <tr *ngIf="!d.items?.length">
+            <td colspan="6" class="text-center py-3">No trainings yet.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+</section>

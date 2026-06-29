@@ -1,0 +1,158 @@
+<section class="student-page">
+  <div class="hero-card mb-4">
+    <div>
+      <p class="hero-kicker mb-1">Student Workspace</p>
+      <h4 class="mb-0">Student Profile</h4>
+      <p class="text-muted mb-0" *ngIf="user">
+        {{ user.prenom }} {{ user.nom }} · {{ user.email }}
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a *ngIf="classInfo?.id" [routerLink]="['/student', 'home']" class="btn btn-outline-primary btn-sm">Home</a>
+      <a [routerLink]="['/student', 'home']" [queryParams]="aiChatQueryParams" class="btn btn-primary btn-sm">Chat with AI</a>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="state-card text-center py-5">
+    <div class="spinner-border text-primary mb-3"></div>
+    <p class="text-muted mb-0">Loading profile...</p>
+  </div>
+
+  <div *ngIf="!loading && loadError" class="alert alert-danger">{{ loadError }}</div>
+
+  <div *ngIf="!loading && user && !loadError">
+    <div class="card shell-card mb-4" *ngIf="classInfo; else noClass">
+      <div class="card-body py-3">
+        <h5 class="mb-2">My Class</h5>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge bg-primary">{{ classInfo.level }}</span>
+          <span class="fw-medium">{{ classInfo.name }}</span>
+          <span class="text-muted small ms-auto" *ngIf="classInfo.academicYear">
+            {{ classInfo.academicYear }}
+          </span>
+        </div>
+      </div>
+    </div>
+    <ng-template #noClass>
+      <div class="alert alert-warning">You are not assigned to a class yet.</div>
+    </ng-template>
+
+    <div class="card shell-card mb-4" *ngIf="courseRows.length > 0">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Courses and Teachers</h5>
+        <p class="text-muted small mb-0">From your class timetable (distinct courses).</p>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Course</th>
+              <th>Teachers</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of courseRows">
+              <td class="fw-medium">{{ row.courseLabel }}</td>
+              <td>{{ row.teachers.join(', ') }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-head mb-2">
+      <h5 class="mb-0">Timetable</h5>
+    </div>
+    <div class="legend-row d-flex gap-2 mb-3 flex-wrap" *ngIf="classInfo">
+      <span class="badge legend lecture">LECTURE</span>
+      <span class="badge legend td">TD</span>
+      <span class="badge legend tp">TP</span>
+      <span class="badge legend exam">EXAM</span>
+    </div>
+    <div class="card shell-card mb-4" *ngIf="classInfo && calendarReady">
+      <div class="card-body p-2">
+        <full-calendar [options]="calendarOptions"></full-calendar>
+      </div>
+    </div>
+
+    <div class="card shell-card mb-4">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Absences</h5>
+        <span class="badge bg-danger" *ngIf="absences.length">{{ absences.length }}</span>
+      </div>
+      <div class="card-body p-0" *ngIf="absences.length > 0; else noAbsences">
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Date</th>
+                <th>Session</th>
+                <th>Time</th>
+                <th>Teacher</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let a of absences">
+                <td>{{ a.attendanceDate }}</td>
+                <td>
+                  {{ a.courseLabel || ('Course ' + a.courseId) }}
+                  <span class="text-muted" *ngIf="a.sessionType"> · {{ a.sessionType }}</span>
+                </td>
+                <td class="text-muted small">{{ a.startTime }} - {{ a.endTime }}</td>
+                <td class="small">{{ a.teacherName || '-' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <ng-template #noAbsences>
+        <div class="card-body text-muted small">No recorded absences.</div>
+      </ng-template>
+    </div>
+  </div>
+</section>
+
+<div
+  *ngIf="selectedEvent"
+  class="modal d-block"
+  style="background: rgba(0, 0, 0, 0.5)"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div
+        class="modal-header border-0"
+        [style.background]="selectedEvent.backgroundColor"
+        [style.color]="selectedEvent.textColor"
+      >
+        <h6 class="modal-title">{{ selectedEvent.title }}</h6>
+        <button type="button" class="btn-close" (click)="selectedEvent = null"></button>
+      </div>
+      <div class="modal-body" style="font-size: 13px">
+        <div class="row g-2">
+          <div class="col-6">
+            <span class="text-muted">Date</span><br />
+            <strong>{{ selectedEvent.start | date : 'fullDate' }}</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Time</span><br />
+            <strong>
+              {{ selectedEvent.start | date : 'HH:mm' }} —
+              {{ selectedEvent.end | date : 'HH:mm' }}
+            </strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Room</span><br />
+            <strong>{{ selectedEvent.extendedProps?.room }}</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Type</span><br />
+            <strong>{{ selectedEvent.extendedProps?.sessionType }}</strong>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="selectedEvent = null">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,228 @@
+<div class="space-y-5">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 dark:text-white">Orders</h1>
+      <p class="text-slate-500 dark:text-slate-400">
+        Professional order operations with payment visibility, quick actions and detailed invoice-ready breakdowns.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button (click)="exportCsv()" class="btn-lite">Export CSV</button>
+      <button (click)="exportCurrentPagePdf()" class="btn-lite">Export PDF</button>
+      <button (click)="triggerReload()" class="btn-primary">Refresh</button>
+    </div>
+  </div>
+
+  <p *ngIf="message" class="text-sm text-emerald-600">{{ message }}</p>
+  <p *ngIf="error" class="text-sm text-rose-500">{{ error }}</p>
+
+  <div class="panel">
+    <div class="grid grid-cols-1 lg:grid-cols-6 gap-3">
+      <input [(ngModel)]="q" placeholder="Search by order/customer/email/phone" class="field lg:col-span-2" />
+      <select [(ngModel)]="orderStatus" class="field">
+        <option value="">All order statuses</option>
+        <option *ngFor="let status of getOrderStatusOptions()" [ngValue]="status">{{ status }}</option>
+      </select>
+      <select [(ngModel)]="paymentStatus" class="field">
+        <option value="">All payment statuses</option>
+        <option value="PENDING">PENDING</option>
+        <option value="PAID">PAID</option>
+      </select>
+      <select [(ngModel)]="paymentMethod" class="field">
+        <option value="">All payment methods</option>
+        <option value="CASH">CASH</option>
+        <option value="STRIPE">STRIPE</option>
+        <option value="PAYPAL">PAYPAL</option>
+        <option value="BANK_TRANSFER">BANK_TRANSFER</option>
+        <option value="OFFLINE">OFFLINE</option>
+      </select>
+      <input [(ngModel)]="fromDate" type="date" class="field" />
+      <input [(ngModel)]="toDate" type="date" class="field" />
+      <input [(ngModel)]="minTotal" type="number" step="0.001" placeholder="Min total" class="field" />
+      <input [(ngModel)]="maxTotal" type="number" step="0.001" placeholder="Max total" class="field" />
+      <div class="flex gap-2 lg:col-span-2">
+        <button (click)="applyFilters()" class="btn-primary">Apply filters</button>
+        <button (click)="resetFilters()" class="btn-lite">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="overflow-x-auto border border-slate-200 rounded-2xl bg-white dark:bg-slate-950 loading-fade">
+    <div class="px-3 py-2 text-xs text-slate-500 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+      <svg class="spinner" viewBox="0 0 24 24" aria-hidden="true">
+        <circle class="spinner-track" cx="12" cy="12" r="10"></circle>
+        <path class="spinner-head" d="M22 12a10 10 0 0 1-10 10"></path>
+      </svg>
+      <span>Loading orders...</span>
+    </div>
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 dark:bg-slate-900 text-xs uppercase text-slate-500">
+        <tr>
+          <th class="px-3 py-2 text-left">Order ID</th>
+          <th class="px-3 py-2 text-left">Customer</th>
+          <th class="px-3 py-2 text-left">Email / Phone</th>
+          <th class="px-3 py-2 text-left">Date</th>
+          <th class="px-3 py-2 text-left">Payment</th>
+          <th class="px-3 py-2 text-left">Order status</th>
+          <th class="px-3 py-2 text-left">Total TTC</th>
+          <th class="px-3 py-2 text-left">Invoice</th>
+          <th class="px-3 py-2 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of [1,2,3,4]" class="border-t border-slate-100 dark:border-slate-800 animate-pulse">
+          <td colspan="9" class="px-3 py-4">
+            <div class="h-2.5 bg-slate-200 dark:bg-slate-700 rounded w-full"></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!loading && orders.length > 0" class="overflow-x-auto border border-slate-200 rounded-2xl bg-white dark:bg-slate-950 content-fade">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 dark:bg-slate-900 text-xs uppercase text-slate-500">
+        <tr>
+          <th class="px-3 py-2 text-left">Order ID</th>
+          <th class="px-3 py-2 text-left">Customer</th>
+          <th class="px-3 py-2 text-left">Email / Phone</th>
+          <th class="px-3 py-2 text-left">Date</th>
+          <th class="px-3 py-2 text-left">Payment</th>
+          <th class="px-3 py-2 text-left">Order status</th>
+          <th class="px-3 py-2 text-left">Total TTC</th>
+          <th class="px-3 py-2 text-left">Invoice</th>
+          <th class="px-3 py-2 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let o of orders; trackBy: trackByOrderId" class="border-t border-slate-100 dark:border-slate-800">
+          <td class="px-3 py-2 font-semibold">#{{ o.id }}</td>
+          <td class="px-3 py-2">
+            <p class="font-semibold">{{ o.customerName || 'Unknown customer' }}</p>
+            <p class="text-xs text-slate-500">{{ o.city || '-' }}</p>
+          </td>
+          <td class="px-3 py-2">
+            <p>{{ o.email || '-' }}</p>
+            <p class="text-xs text-slate-500">{{ o.tel || '-' }}</p>
+          </td>
+          <td class="px-3 py-2 whitespace-nowrap">{{ o.createdAt | date:'short' }}</td>
+          <td class="px-3 py-2">
+            <p class="text-xs text-slate-500">{{ o.paymentMethod }}</p>
+            <span class="badge" [ngClass]="paymentBadgeClass(o.paymentStatus)">{{ o.paymentStatus }}</span>
+          </td>
+          <td class="px-3 py-2">
+            <span class="badge" [ngClass]="statusBadgeClass(o.orderStatus)">{{ o.orderStatus }}</span>
+          </td>
+          <td class="px-3 py-2 font-semibold">{{ o.totalTtc | number:'1.3-3' }} TND</td>
+          <td class="px-3 py-2">
+            <span class="badge" [ngClass]="o.invoiceAvailable ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'">
+              {{ o.invoiceAvailable ? 'Available' : 'Not generated' }}
+            </span>
+          </td>
+          <td class="px-3 py-2">
+            <div class="flex flex-wrap justify-end gap-1">
+              <button (click)="openDetails(o); $event.stopPropagation()" class="btn-lite">Details</button>
+              <button (click)="setStatus(o, 'PAID')" class="btn-emerald">Mark paid</button>
+              <button (click)="setStatus(o, 'PENDING')" class="btn-amber">Mark pending</button>
+              <button (click)="setStatus(o, 'CANCELLED')" class="btn-rose">Cancel</button>
+              <button (click)="setStatus(o, 'REFUNDED')" class="btn-slate">Refund</button>
+              <button (click)="downloadInvoice(o)" class="btn-primary">Open invoice</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!loading && orders.length === 0" class="border border-slate-200 rounded-2xl bg-white dark:bg-slate-950 px-3 py-8 text-center text-slate-500 content-fade">
+    No orders match the current filters.
+  </div>
+
+  <div class="flex items-center justify-between">
+    <p class="text-xs text-slate-500">Page {{ page + 1 }} / {{ totalPages }} - {{ totalElements }} orders</p>
+    <div class="space-x-2">
+      <button (click)="setPage(page - 1)" [disabled]="page === 0" class="pager-btn">Prev</button>
+      <button (click)="setPage(page + 1)" [disabled]="page >= totalPages - 1" class="pager-btn">Next</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="detailsOpen" (click)="closeDetails()" class="fixed inset-0 z-50 bg-black/40 flex justify-end">
+  <aside (click)="$event.stopPropagation()" class="h-full w-full max-w-2xl bg-white dark:bg-slate-950 p-6 overflow-y-auto space-y-4">
+    <div class="flex items-start justify-between">
+      <div *ngIf="detailsHeaderOrder as order">
+        <h3 class="text-xl font-black">Order #{{ order.id }}</h3>
+        <p class="text-slate-500">{{ order.createdAt | date:'medium' }}</p>
+      </div>
+      <button (click)="closeDetails()" class="btn-lite">Close</button>
+    </div>
+
+    <p *ngIf="detailsLoading" class="text-sm text-slate-500">Loading order details...</p>
+    <p *ngIf="detailsError" class="text-sm text-rose-500">{{ detailsError }}</p>
+
+    <div *ngIf="detailsHeaderOrder as order" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="detail-card">
+        <h4 class="detail-title">Customer</h4>
+        <p>{{ getOrderCustomerName(order) }}</p>
+        <p>{{ order.email || '-' }}</p>
+        <p>{{ order.tel || '-' }}</p>
+      </div>
+      <div class="detail-card">
+        <h4 class="detail-title">Delivery / Billing</h4>
+        <p>{{ order.adresse || '-' }}</p>
+        <p>{{ order.city || '-' }}</p>
+      </div>
+    </div>
+
+    <div *ngIf="detailsHeaderOrder as order" class="detail-card">
+      <h4 class="detail-title">Payment</h4>
+      <p>Method: <strong>{{ getOrderPaymentMethod(order) }}</strong></p>
+      <p>Status: <strong>{{ getOrderPaymentStatus(order) }}</strong></p>
+      <p>Invoice: <strong>{{ order.invoiceAvailable ? 'Generated' : 'Not generated' }}</strong></p>
+    </div>
+
+    <div class="detail-card">
+      <h4 class="detail-title">Ordered Items</h4>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-xs">
+          <thead class="text-slate-500 uppercase">
+            <tr>
+              <th class="text-left py-2">Product</th>
+              <th class="text-left py-2">Qty</th>
+              <th class="text-left py-2">PU HT</th>
+              <th class="text-left py-2">TVA</th>
+              <th class="text-left py-2">PU TTC</th>
+              <th class="text-left py-2">Total TTC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let line of detailLines; trackBy: trackByLineId" class="border-t border-slate-100">
+              <td class="py-2">{{ line.libelle }}</td>
+              <td class="py-2">{{ line.quantite }}</td>
+              <td class="py-2">{{ line.unitPriceHt | number:'1.3-3' }}</td>
+              <td class="py-2">{{ line.unitPriceTva | number:'1.3-3' }}</td>
+              <td class="py-2">{{ line.unitPriceTtc | number:'1.3-3' }}</td>
+              <td class="py-2">{{ line.lineTotalTtc | number:'1.3-3' }}</td>
+            </tr>
+            <tr *ngIf="detailLines.length === 0 && !detailsLoading">
+              <td colspan="6" class="py-3 text-slate-500">No order line details available.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="detail-card"><p class="text-xs text-slate-500">Subtotal HT</p><p class="font-black">{{ detailSubtotalHt | number:'1.3-3' }} TND</p></div>
+      <div class="detail-card"><p class="text-xs text-slate-500">Total TVA</p><p class="font-black">{{ detailTotalTva | number:'1.3-3' }} TND</p></div>
+      <div class="detail-card"><p class="text-xs text-slate-500">Grand Total TTC</p><p class="font-black">{{ detailTotalTtc | number:'1.3-3' }} TND</p></div>
+    </div>
+
+    <div *ngIf="detailsHeaderOrder as order" class="flex flex-wrap gap-2 justify-end">
+      <button (click)="downloadInvoice(order)" class="btn-primary">Invoice download</button>
+      <button (click)="setStatus(order, 'PAID')" class="btn-emerald">Mark paid</button>
+      <button (click)="setStatus(order, 'PENDING')" class="btn-amber">Mark pending</button>
+      <button (click)="setStatus(order, 'REFUNDED')" class="btn-slate">Mark refunded</button>
+    </div>
+  </aside>
+</div>

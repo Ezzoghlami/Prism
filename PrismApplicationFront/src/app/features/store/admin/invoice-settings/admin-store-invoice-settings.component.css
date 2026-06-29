@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+.panel {
+  @apply p-4 rounded-2xl border border-slate-200 bg-white dark:bg-slate-950 dark:border-slate-700;
+}
+
+.section-title {
+  @apply text-lg font-black text-slate-900 dark:text-white;
+}
+
+.tab-btn {
+  @apply px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 bg-white;
+}
+
+.tab-active {
+  @apply bg-indigo-600 text-white border-indigo-600;
+}
+
+.field {
+  @apply w-full px-3 py-2 rounded-xl border border-slate-200 bg-white dark:bg-slate-950 dark:border-slate-700;
+}
+
+.mono {
+  font-family: Consolas, 'Courier New', monospace;
+}
+
+.label {
+  @apply block mb-1 text-xs font-bold uppercase tracking-wide text-slate-500;
+}
+
+.toggle {
+  @apply inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium;
+}
+
+.toggle.slim {
+  @apply px-2 py-1 text-xs;
+}
+
+.btn-primary,
+.btn-lite {
+  @apply px-3 py-2 rounded-xl text-sm font-bold border border-transparent;
+}
+
+.btn-primary {
+  @apply bg-indigo-600 text-white;
+}
+
+.btn-lite {
+  @apply bg-white text-slate-700 border-slate-200;
+}
+
+.btn-small {
+  @apply px-2 py-1 text-xs;
+}
+
+.btn-danger {
+  @apply px-2 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200;
+}
+
+.signature-canvas {
+  @apply w-full rounded-xl border border-slate-300 bg-white;
+  height: 160px;
+  touch-action: none;
+  cursor: crosshair;
+}

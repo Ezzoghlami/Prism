@@ -1,0 +1,138 @@
+<div class="store-content max-w-2xl mx-auto text-slate-900 dark:text-slate-100">
+  <div class="p-8 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-sm space-y-8">
+    <div class="text-center space-y-3">
+      <div
+        class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200 text-2xl font-black"
+      >
+        ✓
+      </div>
+      <h1 class="text-3xl font-black text-slate-900 dark:text-white font-outfit tracking-tight">
+        Order Confirmed
+      </h1>
+      <p class="text-slate-500 dark:text-slate-400 font-medium max-w-md mx-auto">
+        Here is your order summary. You can pay now with a secure card payment (Stripe) or later from
+        <span class="font-semibold text-slate-700 dark:text-slate-200">My Purchases</span>.
+      </p>
+    </div>
+
+    <p *ngIf="loadError" class="text-sm text-rose-600 dark:text-rose-400 text-center">{{ loadError }}</p>
+
+    <div *ngIf="orderLoading" class="text-center text-slate-500 dark:text-slate-400 text-sm py-8">
+      Loading summary...
+    </div>
+
+    <div
+      *ngIf="!orderLoading && orderId && !loadError"
+      class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 p-6 space-y-4"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-4">
+        <div>
+          <p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Order</p>
+          <p class="text-2xl font-black text-slate-900 dark:text-white">#{{ orderId }}</p>
+        </div>
+        <span
+          *ngIf="order"
+          class="text-[11px] font-bold uppercase px-3 py-1 rounded-full border"
+          [ngClass]="statusChipClass(order.status)"
+        >
+          {{ order.status }}
+        </span>
+      </div>
+
+      <div *ngIf="order" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Total Amount (Incl. Tax)</p>
+          <p class="text-xl font-black text-slate-900 dark:text-white">{{ order.total | number:'1.2-2' }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Date</p>
+          <p class="font-semibold text-slate-800 dark:text-slate-200">{{ formatWhen(order) }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="order && order.items?.length" class="space-y-2">
+        <p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Items</p>
+        <ul class="space-y-2">
+          <li
+            *ngFor="let item of order!.items"
+            class="flex justify-between gap-2 text-sm text-slate-700 dark:text-slate-200 border-b border-slate-100 dark:border-slate-800 pb-2 last:border-0"
+          >
+            <span class="min-w-0">{{ item.libelle }} × {{ item.quantite }}</span>
+            <span class="shrink-0 font-medium">{{ item.prix | number:'1.2-2' }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="space-y-3 pt-2">
+        <p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Payment</p>
+
+        <ng-container *ngIf="order?.status === 'PENDING' && stripeEnabled && order?.paymentMethod === 'STRIPE'">
+          <p class="text-sm text-slate-600 dark:text-slate-300">
+            Stripe is enabled: you can pay immediately or close this step and pay later from My Purchases.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button
+              type="button"
+              (click)="payNow()"
+              [disabled]="payRedirecting"
+              class="flex-1 inline-flex justify-center items-center px-5 py-3.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 disabled:opacity-60 transition-colors"
+            >
+              {{ payRedirecting ? 'Redirecting to Stripe...' : 'Pay now (card)' }}
+            </button>
+            <button
+              type="button"
+              (click)="payLater()"
+              [disabled]="payRedirecting"
+              class="flex-1 inline-flex justify-center items-center px-5 py-3.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-900 disabled:opacity-60"
+            >
+              Pay later
+            </button>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="order?.status === 'PENDING' && order?.paymentMethod === 'STRIPE' && !stripeEnabled">
+          <p class="text-sm text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-3">
+            Online payment is currently unavailable. You can complete payment from
+            <strong>My Purchases</strong> once Stripe is enabled by the administrator, or follow your institution's payment instructions.
+          </p>
+        </ng-container>
+
+        <ng-container *ngIf="order?.status === 'PENDING' && order?.paymentMethod !== 'STRIPE'">
+          <p class="text-sm text-slate-600 dark:text-slate-300">
+            This order uses the payment method <strong>{{ order?.paymentMethod }}</strong>. You can complete
+            payment using this method through the administrative service.
+          </p>
+        </ng-container>
+
+        <ng-container *ngIf="order?.status === 'PAID'">
+          <p class="text-sm text-emerald-700 dark:text-emerald-300 font-medium">
+            This order is already marked as paid. You can find it in My Purchases to download the invoice.
+          </p>
+        </ng-container>
+      </div>
+    </div>
+
+    <div *ngIf="!orderLoading && orderId && !order && !loadError" class="text-center space-y-2">
+      <p class="text-slate-600 dark:text-slate-300 text-sm">
+        Order <span class="font-bold">#{{ orderId }}</span> is registered. Details could not be loaded; you can track it in My Purchases.
+      </p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2 border-t border-slate-100 dark:border-slate-800">
+      <button
+        type="button"
+        (click)="goToMarketplace()"
+        class="inline-flex justify-center items-center px-5 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 dark:text-slate-900 text-white font-bold text-sm hover:opacity-90"
+      >
+        Continue shopping
+      </button>
+      <button
+        type="button"
+        (click)="goToPurchases()"
+        class="inline-flex justify-center items-center px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-600 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-900"
+      >
+        My Purchases
+      </button>
+    </div>
+  </div>
+</div>

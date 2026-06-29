@@ -1,0 +1,195 @@
+<div class="flex flex-col flex-auto min-w-0 bg-slate-50/30">
+
+    <!-- Header -->
+    <div class="relative bg-slate-900 overflow-hidden">
+        <!-- Animated Background Decor -->
+        <div class="absolute top-0 right-0 -mt-24 -mr-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-0 left-0 -mb-24 -ml-24 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl"></div>
+
+        <div class="relative flex flex-col w-full max-w-screen-xl mx-auto px-6 sm:px-8">
+            <div class="flex flex-col sm:flex-row flex-auto sm:items-center min-w-0 my-8 sm:my-16 animate-in slide-in-from-top duration-700">
+                <div class="flex flex-auto items-center min-w-0">
+                    <div class="flex-auto">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="px-3 py-1 bg-white/10 backdrop-blur-md border border-white/10 text-indigo-300 text-[10px] font-black uppercase tracking-widest rounded-full">Live Analytics</span>
+                            <div class="flex gap-1">
+                                <div class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></div>
+                                <div class="w-1.5 h-1.5 rounded-full bg-emerald-400/40"></div>
+                            </div>
+                        </div>
+                        <h1 class="text-4xl sm:text-6xl font-black text-white tracking-tighter leading-none italic">
+                            Performance <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">Dashboard</span>
+                        </h1>
+                        <p class="mt-4 text-slate-400 font-medium max-w-md leading-relaxed">
+                            Track your applications and review your success rate in real time.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-auto pt-12 pb-12 sm:pb-16" *ngIf="data">
+        <div class="flex flex-col w-full max-w-screen-xl mx-auto px-6 sm:px-8">
+
+            <!-- Summary Widgets -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 w-full mb-10">
+                
+                <!-- Total Applications -->
+                <div class="group flex flex-col bg-white shadow-xl shadow-slate-200/40 border border-white rounded-[2.5rem] p-7 hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 animate-in zoom-in duration-700">
+                    <div class="flex items-center justify-between">
+                        <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Applications</div>
+                        <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-2xl text-white flex items-center justify-center shadow-lg shadow-indigo-200 group-hover:rotate-6 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <div class="text-4xl font-black text-slate-900 tracking-tighter">{{data.totals.applied}}</div>
+                        <div class="flex items-center gap-1.5 mt-2">
+                            <div class="w-1.5 h-1.5 rounded-full bg-indigo-500"></div>
+                            <span class="text-[11px] font-bold text-slate-400">Total applied</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accepted -->
+                <div class="group flex flex-col bg-white shadow-xl shadow-slate-200/40 border border-white rounded-[2.5rem] p-7 hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 animate-in zoom-in duration-700 delay-100">
+                    <div class="flex items-center justify-between">
+                        <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Accepted</div>
+                        <div class="w-12 h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-2xl text-white flex items-center justify-center shadow-lg shadow-emerald-200 group-hover:rotate-6 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <div class="text-4xl font-black text-emerald-600 tracking-tighter">{{data.totals.accepted}}</div>
+                        <div class="flex items-center gap-1.5 mt-2">
+                            <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                            <span class="text-[11px] font-bold text-slate-400">Internships confirmed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rejected -->
+                <div class="group flex flex-col bg-white shadow-xl shadow-slate-200/40 border border-white rounded-[2.5rem] p-7 hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 animate-in zoom-in duration-700 delay-200">
+                    <div class="flex items-center justify-between">
+                        <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Rejected</div>
+                        <div class="w-12 h-12 bg-gradient-to-br from-rose-400 to-pink-500 rounded-2xl text-white flex items-center justify-center shadow-lg shadow-rose-200 group-hover:rotate-6 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <div class="text-4xl font-black text-rose-600 tracking-tighter">{{data.totals.refused}}</div>
+                        <div class="flex items-center gap-1.5 mt-2">
+                            <div class="w-1.5 h-1.5 rounded-full bg-rose-500"></div>
+                            <span class="text-[11px] font-bold text-slate-400">Missed opportunities</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success Rate -->
+                <div class="group flex flex-col bg-white shadow-xl shadow-slate-200/40 border border-white rounded-[2.5rem] p-7 hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 animate-in zoom-in duration-700 delay-300">
+                    <div class="flex items-center justify-between">
+                        <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Success rate</div>
+                        <div class="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl text-white flex items-center justify-center shadow-lg shadow-amber-200 group-hover:rotate-6 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <div class="text-4xl font-black text-amber-600 tracking-tighter">{{data.successRate | number:'1.1-1'}}%</div>
+                        <div class="flex items-center gap-1.5 mt-2">
+                            <div class="w-1.5 h-1.5 rounded-full bg-amber-500"></div>
+                            <span class="text-[11px] font-bold text-slate-400">Success score</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
+
+                <!-- Chart Segmentation (Donut) -->
+                <div class="group flex flex-col bg-white shadow-xl shadow-slate-200/40 border border-white rounded-[3rem] p-8 hover:shadow-2xl transition-all duration-500 animate-in slide-in-from-bottom duration-700">
+                    <div class="flex items-start justify-between mb-10">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <div class="w-2 h-2 rounded-full bg-indigo-500"></div>
+                                <h3 class="text-xl font-black text-slate-900 tracking-tight">Breakdown</h3>
+                            </div>
+                            <p class="text-slate-400 text-[11px] font-bold uppercase tracking-widest">By status</p>
+                        </div>
+                        <!-- Clickable Year Selector -->
+                        <div class="relative">
+                            <button (click)="toggleSegmentationDropdown()" 
+                                    class="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-100 rounded-xl text-[11px] font-black text-slate-600 hover:bg-slate-100 transition-all shadow-sm">
+                                YEAR {{selectedYearSegmentation}}
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 transition-transform" [class.rotate-180]="showSegmentationYearDropdown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </button>
+                            <div *ngIf="showSegmentationYearDropdown"
+                                 class="absolute right-0 mt-2 w-36 bg-white/80 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in duration-200">
+                                <button *ngFor="let year of years" 
+                                         (click)="setYearSegmentation(year)"
+                                         class="w-full text-left px-5 py-3 text-[11px] font-black text-slate-600 hover:bg-indigo-600 hover:text-white transition-all uppercase tracking-widest">
+                                     {{year}}
+                                 </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-auto h-[350px] flex items-center justify-center relative">
+                        <canvas *ngIf="isBrowser"
+                            baseChart
+                            class="w-full max-w-[450px] group-hover:scale-105 transition-transform duration-700"
+                            [data]="doughnutChartData"
+                            [options]="doughnutChartOptions"
+                            [type]="'doughnut'">
+                        </canvas>
+                        <!-- Center Text -->
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-[-20px]">
+                            <span class="text-6xl font-black text-slate-900 tracking-tighter drop-shadow-sm">{{dataSegmentation?.totals?.applied || 0}}</span>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mt-1">Total</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Monthly Trend (Area) -->
+                <div class="group flex flex-col bg-white shadow-xl shadow-slate-200/40 border border-white rounded-[3rem] p-8 hover:shadow-2xl transition-all duration-500 animate-in slide-in-from-bottom duration-700 delay-200">
+                    <div class="flex items-start justify-between mb-10">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                                <h3 class="text-xl font-black text-slate-900 tracking-tight">Monthly activity</h3>
+                            </div>
+                            <p class="text-slate-400 text-[11px] font-bold uppercase tracking-widest">Application volume</p>
+                        </div>
+                        
+                        <div class="relative">
+                             <button (click)="toggleMonthlyDropdown()"
+                                     class="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-100 rounded-xl text-[11px] font-black text-slate-600 hover:bg-slate-100 transition-all shadow-sm">
+                                 YEAR {{selectedYearMonthly}}
+                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 transition-transform" [class.rotate-180]="showMonthlyYearDropdown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                             </button>
+                             <div *ngIf="showMonthlyYearDropdown"
+                                  class="absolute right-0 mt-2 w-36 bg-white/80 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in duration-200">
+                                <button *ngFor="let year of years" 
+                                        (click)="setYearMonthly(year)"
+                                        class="w-full text-left px-5 py-3 text-[11px] font-black text-slate-600 hover:bg-indigo-600 hover:text-white transition-all uppercase tracking-widest">
+                                    {{year}}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-auto h-[320px] flex items-center justify-center p-2">
+                        <canvas *ngIf="isBrowser"
+                            baseChart
+                            class="w-full h-full group-hover:scale-[1.02] transition-transform duration-700"
+                            [data]="lineChartData"
+                            [options]="lineChartOptions"
+                            [type]="'line'">
+                        </canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

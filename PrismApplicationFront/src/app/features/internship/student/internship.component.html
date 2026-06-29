@@ -1,0 +1,31 @@
+<div class="space-y-10 animate-in fade-in duration-500">
+  <!-- Header -->
+  <div class="header-section">
+    <div>
+      <h1 class="text-4xl font-black text-slate-900 dark:text-white mb-2 font-outfit tracking-tight">Career & Internships</h1>
+      <p class="text-slate-500 dark:text-slate-400 font-medium">Explore professional opportunities and track your applications.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Offers Section -->
+    <div class="lg:col-span-2 space-y-8">
+      <cards></cards>
+    </div>
+
+    <!-- Application Impact Chart -->
+    <div class="p-8 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] shadow-sm">
+      <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-8 font-outfit">Applications overview</h3>
+      <div class="h-[300px] relative flex items-center justify-center">
+        <canvas #appsChart></canvas>
+        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-[-40px]">
+          <span class="text-4xl font-black text-slate-900 dark:text-white">{{ analyticsData?.totals?.applied || 0 }}</span>
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Applied</span>
+        </div>
+      </div>
+      <p class="mt-8 text-xs text-slate-400 leading-relaxed text-center">
+        Aggregate statistics for 2026.
+      </p>
+    </div>
+  </div>
+</div>

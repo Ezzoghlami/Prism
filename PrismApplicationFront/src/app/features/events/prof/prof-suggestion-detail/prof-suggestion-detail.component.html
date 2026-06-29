@@ -1,0 +1,109 @@
+<div class="max-w-4xl mx-auto pb-20 animate-in fade-in slide-in-from-bottom-8 duration-700">
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="py-20 flex flex-col items-center gap-6">
+    <div class="h-12 w-12 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
+    <span class="text-slate-400 font-bold uppercase text-sm tracking-widest">Initialising Insight...</span>
+  </div>
+
+  <ng-container *ngIf="!isLoading && suggestion">
+    <!-- Main High-End Container -->
+    <div class="bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-[3rem] shadow-2xl overflow-hidden relative">
+
+      <!-- Hero Section -->
+      <div class="relative h-[440px] w-full overflow-hidden">
+        <img
+          [src]="suggestion.imageUrl || 'https://images.unsplash.com/photo-1540575861501-7ad05823c28b?q=80&w=2070&auto=format&fit=crop'"
+          class="w-full h-full object-cover transition-all duration-1000" [alt]="suggestion.title">
+
+        <!-- Cinematic Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/10 to-transparent"></div>
+
+        <!-- Top Header Info -->
+        <div class="absolute top-10 left-10 right-10 flex justify-between items-start">
+           <span class="text-xs font-black text-white uppercase tracking-[0.4em] drop-shadow-lg">Campus Initiative Registry</span>
+           
+           <div [class]="'px-8 py-3 rounded-2xl text-[12px] font-black uppercase tracking-[0.2em] shadow-2xl backdrop-blur-xl border border-white/10 ' + getStatusClass(suggestion.status)">
+            {{ suggestion.status }}
+          </div>
+        </div>
+
+        <!-- Integrated Title & Context Group -->
+        <div class="absolute bottom-12 left-12 right-12 space-y-6">
+          <h1 class="text-5xl md:text-6xl font-black font-outfit text-white leading-tight drop-shadow-2xl">{{ suggestion.title }}</h1>
+          
+          <div class="flex items-center gap-10">
+             <div class="flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span class="text-xs font-black text-white uppercase tracking-widest">{{ formatDate(suggestion.eventDate) }}</span>
+             </div>
+             <div class="flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span class="text-xs font-black text-white uppercase tracking-widest">{{ suggestion.establishmentName }}</span>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Body -->
+      <div class="p-16 space-y-12">
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+           
+           <div class="space-y-6">
+              <h3 class="text-xs font-black text-indigo-600 uppercase tracking-[0.4em]">Vision</h3>
+              <p class="text-slate-600 dark:text-slate-400 font-medium leading-[2] text-xl">
+                 {{ suggestion.description }}
+              </p>
+           </div>
+           
+           <!-- Specifications Rack -->
+           <div class="space-y-6">
+              <h3 class="text-xs font-black text-indigo-600 uppercase tracking-[0.4em]">Specifications</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-10">
+                 <div class="space-y-2">
+                    <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Execution</div>
+                    <div class="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">{{ suggestion.type }}</div>
+                 </div>
+                 <div class="space-y-2">
+                    <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Financials</div>
+                    <div class="text-xl font-black text-slate-900 dark:text-white tracking-tighter">
+                       {{ suggestion.isPaid ? suggestion.pricePerTicket + ' TND' : 'Free' }}
+                    </div>
+                 </div>
+                 <div class="col-span-2 space-y-2">
+                    <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Lead Contact</div>
+                    <div class="text-xl font-black text-slate-900 dark:text-white tracking-tight break-all border-b-2 border-indigo-50 leading-tight pb-1">
+                       {{ suggestion.emailProposer }}
+                    </div>
+                 </div>
+              </div>
+           </div>
+        </div>
+
+        <!-- Admin Verdict (Reduced Top/Bottom Spacing) -->
+        <div *ngIf="suggestion.proposerComment || suggestion.status === 'REJECTED'" 
+             class="pb-4 pt-4 border-t border-slate-50 dark:border-slate-900 flex flex-col items-center text-center space-y-4">
+           <h4 class="text-xs font-black text-slate-400 uppercase tracking-[0.5em]">Administrative Note</h4>
+           <p class="text-slate-900 dark:text-white font-medium italic text-2xl max-w-2xl font-outfit leading-relaxed">
+              "{{ suggestion.proposerComment || 'Your proposal is currently awaiting deep review by the administrative committee.' }}"
+           </p>
+        </div>
+
+        <!-- Timestamps & Actions -->
+        <div class="pt-8 border-t border-slate-50 dark:border-slate-900 flex items-center justify-between">
+           <div></div>
+
+           <button (click)="goBack()" 
+             class="group px-10 py-5 bg-slate-900 hover:bg-indigo-600 text-white font-black rounded-2xl transition-all active:scale-95 text-xs uppercase tracking-[0.3em] flex items-center gap-4 shadow-xl">
+             <svg class="group-hover:-translate-x-1 transition-transform" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+             </svg>
+             Return
+           </button>
+        </div>
+
+      </div>
+    </div>
+  </ng-container>
+</div>

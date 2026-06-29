@@ -1,0 +1,91 @@
+<div class="space-y-10 animate-in fade-in duration-500 font-inter">
+  <!-- Header -->
+  <div class="flex items-end justify-between border-b border-slate-100 pb-8">
+    <div>
+      <h1 class="text-4xl font-black text-slate-900 mb-2 font-outfit tracking-tight">Academic Curriculum</h1>
+      <p class="text-slate-500 font-medium">Continue your professional development through our certified courses.</p>
+    </div>
+    <div class="flex gap-2">
+      <button class="px-6 py-2.5 bg-slate-50 text-slate-600 font-bold rounded-xl border border-slate-200 hover:bg-slate-100 transition-all text-sm">
+        Filter
+      </button>
+      <button class="px-6 py-2.5 bg-slate-900 text-white font-bold rounded-xl border border-transparent hover:bg-slate-800 transition-all text-sm shadow-lg">
+        All Courses
+      </button>
+    </div>
+  </div>
+
+  <!-- Horizontal Cards List -->
+  <div class="space-y-6">
+    <div *ngFor="let course of courses" class="course-card-horizontal">
+      
+      <!-- Left: Thumbnail image -->
+      <div class="card-thumbnail">
+        <img [src]="course.thumbnail" [alt]="course.title" class="thumbnail-img">
+        <div class="thumbnail-overlay">
+          <div class="level-badge">{{ course.level }}</div>
+        </div>
+      </div>
+
+      <!-- Right: Content -->
+      <div class="card-body">
+        
+        <!-- Top Row: Rating & Bookmark -->
+        <div class="flex items-start justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-amber-500 font-bold text-sm">{{ course.rating }}</span>
+            <div class="flex gap-0.5">
+              <svg *ngFor="let star of [1,2,3,4,5]" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="text-amber-400"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <span class="text-slate-400 text-xs font-semibold">({{ course.reviews }})</span>
+          </div>
+          <button class="bookmark-btn" [class.active]="course.isBookmarked">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+          </button>
+        </div>
+
+        <!-- Title -->
+        <h3 class="course-title-link">{{ course.title }}</h3>
+
+        <!-- Metadata Row -->
+        <div class="metadata-row">
+          <div class="meta-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+            <span>{{ course.lessons }} lessons</span>
+          </div>
+          <div class="meta-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>{{ course.duration }}</span>
+          </div>
+          <div class="meta-item capitalize">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h.01"/><path d="M7 20h.01"/><path d="M12 20h.01"/><path d="M17 20h.01"/><path d="M22 20h.01"/><path d="M12 2v2"/><path d="M7 6v2"/><path d="M17 6v2"/><path d="M22 10v2"/><path d="M2 10v2"/><path d="M12 10v2"/><path d="M12 14v2"/><path d="M7 14v2"/><path d="M17 14v2"/><path d="M22 18v2"/><path d="M2 18v2"/></svg>
+            <span>{{ course.level }}</span>
+          </div>
+        </div>
+
+        <!-- Instructor & Progress -->
+        <div class="flex items-center justify-between mt-auto pt-6 border-t border-slate-50">
+          <div class="flex items-center gap-3">
+            <img [src]="course.instructorAvatar" class="instructor-avatar">
+            <span class="text-sm font-bold text-slate-700">{{ course.instructor }}</span>
+          </div>
+          
+          <div class="flex flex-col items-end gap-2 w-32">
+            <div class="flex justify-between w-full text-[10px] font-black uppercase text-indigo-600 tracking-widest">
+              <span>Progress</span>
+              <span>{{ course.progress }}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 transition-all duration-700" [style.width.%]="course.progress"></div>
+            </div>
+          </div>
+
+          <button class="action-circle-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

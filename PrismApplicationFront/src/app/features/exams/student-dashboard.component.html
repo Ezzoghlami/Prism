@@ -1,0 +1,957 @@
+<div class="min-h-screen bg-slate-50 dark:bg-slate-950 p-6 md:p-10 font-outfit">
+  
+  <!-- EXAM TAKING PLATFORM - DYNAMIC INTERFACES -->
+  
+  <!-- 1. WRITTEN EXAM INTERFACE -->
+  <div *ngIf="isTakingExam && activeExamType === 'WRITTEN'" class="fixed inset-0 z-[100] bg-slate-50 dark:bg-slate-950 flex flex-col pl-[280px] animate-in slide-in-from-right duration-500">
+    <div class="h-24 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 px-10 flex items-center justify-between sticky top-0">
+      <div class="flex items-center gap-6">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+        </div>
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{{ activeExamTitle }}</h2>
+          <span class="text-xs font-black text-indigo-500 uppercase tracking-widest">Written Evaluation</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-8">
+        <div class="flex items-center gap-4 px-6 py-3 bg-indigo-50/50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/50 rounded-2xl">
+          <span class="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono tabular-nums leading-none">{{ elapsedTime }}</span>
+        </div>
+        
+        <!-- HALF TIME PROTECTION -->
+        <div *ngIf="!canSubmitNow" class="flex flex-col items-end">
+          <span class="text-[10px] font-black text-rose-500 uppercase tracking-widest leading-none mb-1 animate-pulse">Locked</span>
+          <span class="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">Ready in {{ nextSubmitMin }}m</span>
+        </div>
+
+        <button (click)="finishActiveExam()" 
+                [disabled]="!canSubmitNow"
+                [ngClass]="!canSubmitNow ? 'opacity-40 cursor-not-allowed bg-slate-400' : 'bg-indigo-600 hover:bg-slate-900 shadow-indigo-600/30'"
+                class="px-8 py-4 text-white font-black uppercase tracking-widest rounded-2xl shadow-2xl transition-all flex items-center gap-3">
+          ✅ Submit Written Exam
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 bg-slate-100 dark:bg-slate-900 p-8 overflow-y-auto">
+      <div class="max-w-4xl mx-auto space-y-8">
+        <!-- PDF Viewer toggle or small area if needed -->
+        <div *ngIf="activeExamPdfUrl" class="w-full h-80 bg-[var(--card-bg)] rounded-3xl shadow-xl overflow-hidden border border-[var(--border-color)]">
+          <iframe [src]="activeExamPdfUrl" class="w-full h-full border-none"></iframe>
+        </div>
+        
+        <div class="space-y-4">
+          <label class="text-sm font-black uppercase tracking-widest text-slate-500 ml-2">Academic Response Area</label>
+          <textarea [(ngModel)]="writtenAnswer" rows="15"
+                    class="w-full p-10 bg-[var(--card-bg)] border-none rounded-[3rem] shadow-2xl focus:ring-4 focus:ring-indigo-500/10 text-lg leading-relaxed font-outfit"
+                    placeholder="Commencez à rédiger votre réponse ici..."></textarea>
+          <div class="flex justify-start pl-6">
+            <button (click)="saveWrittenAnswer()" class="flex items-center gap-2 text-indigo-600 font-black uppercase tracking-widest text-xs hover:text-indigo-800 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+              Auto-Save to Draft
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. QCM EXAM INTERFACE -->
+  <div *ngIf="isTakingExam && activeExamType === 'QCM'" class="fixed inset-0 z-[100] bg-slate-50 dark:bg-slate-950 flex flex-col pl-[280px] animate-in slide-in-from-right duration-500">
+    <div class="h-24 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 px-10 flex items-center justify-between sticky top-0">
+      <div class="flex items-center gap-6">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+        </div>
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{{ activeExamTitle }}</h2>
+          <span class="text-xs font-black text-emerald-500 uppercase tracking-widest">QCM Assessment</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-8">
+        <div class="flex items-center gap-4 px-6 py-3 bg-indigo-50/50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/50 rounded-2xl">
+          <span class="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono tabular-nums leading-none">{{ elapsedTime }}</span>
+        </div>
+
+        <!-- HALF TIME PROTECTION -->
+        <div *ngIf="!canSubmitNow" class="flex flex-col items-end mr-[-15px]">
+          <span class="text-[10px] font-black text-rose-500 uppercase tracking-widest leading-none mb-1 animate-pulse">Locked</span>
+          <span class="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">Ready in {{ nextSubmitMin }}m</span>
+        </div>
+
+        <button (click)="submitQcm()" 
+                [disabled]="!canSubmitNow"
+                [ngClass]="!canSubmitNow ? 'opacity-40 cursor-not-allowed bg-slate-400' : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/30'"
+                class="px-8 py-4 text-white font-black uppercase tracking-widest rounded-2xl shadow-2xl transition-all">
+          ✅ Submit QCM
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 bg-slate-100 dark:bg-slate-900 p-8 overflow-y-auto">
+      <div class="max-w-3xl mx-auto space-y-6">
+        <div *ngFor="let q of qcmQuestions; let i = index" class="bg-[var(--card-bg)] p-10 rounded-[3rem] shadow-xl border border-[var(--border-color)] animate-in fade-in slide-in-from-bottom-4 [animation-delay:_100ms]">
+          <div class="flex items-start gap-6 mb-8">
+            <span class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-900/40 flex items-center justify-center text-indigo-600 font-black text-xl shrink-0">{{ i + 1 }}</span>
+            <div class="space-y-1">
+              <p class="text-xl font-black text-slate-800 dark:text-white leading-tight font-outfit">{{ q.questionText }}</p>
+              <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Value: {{ q.points }} Points</span>
+            </div>
+          </div>
+          
+          <div class="space-y-3 pl-18">
+            <label *ngFor="let c of q.choices" class="group flex items-center gap-4 p-5 rounded-2xl border-2 transition-all cursor-pointer" [ngClass]="studentAnswers[q.id] === c.id ? 'bg-indigo-50 border-indigo-500' : 'border-slate-100 dark:border-slate-700/50'">
+              <input type="radio" [name]="'q'+q.id" [value]="c.id" 
+                     (change)="selectAnswer(q.id, c.id)"
+                     class="w-5 h-5 text-indigo-600 border-slate-300 focus:ring-indigo-500">
+              <span class="text-lg font-bold transition-colors" [ngClass]="studentAnswers[q.id] === c.id ? 'text-indigo-700' : 'text-slate-600 dark:text-slate-400'">
+                {{ c.choiceText }}
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. DEFAULT PDF EXAM INTERFACE (Old Logic) -->
+  <div *ngIf="isTakingExam && activeExamType !== 'WRITTEN' && activeExamType !== 'QCM'" class="fixed inset-0 z-[100] bg-slate-50 dark:bg-slate-950 flex flex-col pl-[280px] animate-in slide-in-from-right duration-500">
+    <div class="h-24 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 px-10 flex items-center justify-between sticky top-0">
+      <div class="flex items-center gap-6">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        </div>
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{{ activeExamTitle }}</h2>
+        </div>
+      </div>
+      <div class="flex items-center gap-8">
+        <div class="flex items-center gap-4 px-6 py-3 bg-indigo-50/50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/50 rounded-2xl">
+          <span class="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono tabular-nums leading-none">{{ elapsedTime }}</span>
+        </div>
+
+        <!-- HALF TIME PROTECTION -->
+        <div *ngIf="!canSubmitNow" class="flex flex-col items-end">
+          <span class="text-[10px] font-black text-rose-500 uppercase tracking-widest leading-none mb-1 animate-pulse">Locked</span>
+          <span class="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">Ready in {{ nextSubmitMin }}m</span>
+        </div>
+
+        <button (click)="finishActiveExam()" 
+                [disabled]="!canSubmitNow"
+                [ngClass]="!canSubmitNow ? 'opacity-40 cursor-not-allowed bg-slate-400' : 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/30'"
+                class="px-8 py-4 text-white font-black uppercase tracking-widest rounded-2xl shadow-2xl transition-all flex items-center gap-3">
+          Finalize Submission
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 bg-slate-100 dark:bg-slate-900 p-6">
+      <div class="w-full h-full bg-[var(--card-bg)] rounded-[2rem] shadow-2xl overflow-hidden border border-[var(--border-color)] relative">
+        <iframe *ngIf="activeExamPdfUrl" [src]="activeExamPdfUrl" class="w-full h-full border-none"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD CONTENT -->
+  <div *ngIf="!isTakingExam" class="max-w-7xl mx-auto space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    
+    <!-- PREMIUM HEADER & PROFILE SUMMARY -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-2 px-2 py-0.5 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-[9px] font-black uppercase tracking-widest rounded-full">
+          Academic Session 2026
+        </div>
+        <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Student Dashboard</h1>
+        <p class="text-sm font-medium text-slate-500 dark:text-slate-400 max-w-lg">Track your academic performance and manage evaluations in real-time.</p>
+      </div>
+      
+      <!-- SUB NAV TABS -->
+      <div class="flex p-1.5 bg-slate-200/50 dark:bg-slate-900/50 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 w-fit">
+        <button (click)="setTab('exams')" [class.bg-[var(--card-bg)]]="activeTab === 'exams'" [class.dark:bg-indigo-600]="activeTab === 'exams'"
+                class="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300"
+                [class.text-indigo-600]="activeTab === 'exams'" [class.text-slate-500]="activeTab !== 'exams'">
+          Exams
+        </button>
+        <button (click)="setTab('grades')" [class.bg-[var(--card-bg)]]="activeTab === 'grades'" [class.dark:bg-indigo-600]="activeTab === 'grades'"
+                class="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300"
+                [class.text-indigo-600]="activeTab === 'grades'" [class.text-slate-500]="activeTab !== 'grades'">
+          Grades
+        </button>
+        <button (click)="setTab('reclamations')" [class.bg-[var(--card-bg)]]="activeTab === 'reclamations'" [class.dark:bg-indigo-600]="activeTab === 'reclamations'"
+                class="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300"
+                [class.text-indigo-600]="activeTab === 'reclamations'" [class.text-slate-500]="activeTab !== 'reclamations'">
+          Reclamations
+        </button>
+      </div>
+    </div>
+
+    <!-- STATS WIDGETS GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8" *ngIf="!isLoading">
+      <!-- GPA Widget -->
+      <div class="relative overflow-hidden group bg-gradient-to-br from-indigo-600 to-indigo-800 rounded-[2.5rem] p-8 text-white shadow-xl shadow-indigo-600/20">
+        <div class="relative z-10">
+          <p class="text-[9px] font-black uppercase tracking-widest opacity-60 mb-1">Academic Performance</p>
+          <h3 class="text-xl font-bold mb-4">Weighted Average</h3>
+          <div class="flex items-baseline gap-2">
+            <span class="text-5xl font-black tabular-nums tracking-tighter">
+              {{ (dashboardStats?.average ? (dashboardStats?.average | number:'1.2-2') : (average ? (average | number:'1.2-2') : '--')) }}
+            </span>
+            <span class="text-xl font-bold opacity-40">/20</span>
+          </div>
+          <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
+            <span class="text-xs font-medium opacity-80">{{ dashboardStats?.badge || badge || 'Standard Status' }}</span>
+          </div>
+        </div>
+        <!-- AI Analysis Trigger -->
+        <div class="relative z-10 mt-4 pt-4 border-t border-white/10">
+          <button (click)="runAIAnalysis()" 
+                  [disabled]="isAnalyzing"
+                  class="w-full py-3 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 rounded-xl text-[9px] font-black uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:opacity-50">
+            <span *ngIf="!isAnalyzing" class="flex items-center gap-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+              Smart AI Analysis
+            </span>
+            <span *ngIf="isAnalyzing" class="flex items-center gap-3">
+              <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Processing Data...
+            </span>
+          </button>
+        </div>
+        <!-- Decorative Circle -->
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
+      </div>
+
+      <!-- Quick Stats Card -->
+      <div class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-[2.5rem] p-8 flex flex-col justify-between shadow-lg">
+        <div class="flex items-center justify-between">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+          <span class="text-[9px] font-black uppercase tracking-widest text-slate-400">Total Evaluations</span>
+        </div>
+        <div class="mt-6">
+          <h4 class="text-5xl font-black text-slate-900 dark:text-white tabular-nums">{{ dashboardStats?.completedExams ?? grades.length }}</h4>
+          <p class="text-xs font-bold text-slate-500 mt-1">Completed out of {{ dashboardStats?.totalExams ?? allExams.length }}</p>
+        </div>
+      </div>
+
+      <!-- Processing Widget -->
+      <div class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-[2.5rem] p-8 flex flex-col justify-between shadow-lg">
+        <div class="flex items-center justify-between">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center text-indigo-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+          <span class="text-[9px] font-black uppercase tracking-widest text-slate-400">Claims Tracking</span>
+        </div>
+        <div class="mt-6">
+          <h4 class="text-5xl font-black text-slate-900 dark:text-white tabular-nums">{{ pendingReclamations.length }}</h4>
+          <p class="text-xs font-bold text-slate-500 mt-1">Active Reclamations</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB CONTENT AREA -->
+    <div class="grid grid-cols-1 gap-10">
+      
+      <!-- EXAMS TAB CONTENT -->
+      <div *ngIf="activeTab === 'exams'" class="space-y-6">
+        <div class="flex items-baseline justify-between">
+          <h3 class="text-2xl font-black text-slate-900 dark:text-white font-outfit">Available Evaluations</h3>
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">{{ exams.length }} Items Found</span>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div *ngFor="let exam of exams" class="group relative bg-[var(--card-bg)] border border-[var(--border-color)] rounded-[2.5rem] p-8 shadow-md hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+            <div class="flex justify-between items-start mb-6">
+              <div class="space-y-1">
+                <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-black uppercase rounded-lg">{{ exam.examType }}</span>
+                <h4 class="text-2xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-indigo-600 transition-colors">{{ exam.title }}</h4>
+              </div>
+              <div class="px-5 py-2 bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl text-center">
+                <span class="block text-[10px] font-black text-indigo-400 uppercase leading-none mb-1">Duration</span>
+                <span class="text-lg font-black text-indigo-600 dark:text-indigo-400 leading-none">{{ exam.duration }}'</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center gap-3 text-sm text-slate-500">
+                <svg class="w-5 h-5 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v12a2 2 0 002 2z"></path></svg>
+                <span class="font-medium">Deadline: <span class="text-slate-900 dark:text-white font-black">{{ exam.finishedAt ? (exam.finishedAt | date:'medium') : 'Open Ended' }}</span></span>
+              </div>
+
+              <!-- STATUS BADGE -->
+              <div *ngIf="exam.attempt" class="w-fit">
+                <span class="px-4 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-xl shadow-sm"
+                      [ngClass]="{
+                        'bg-blue-100 text-blue-700': exam.attempt.status === 'IN_PROGRESS',
+                        'bg-emerald-100 text-emerald-700': exam.attempt.status === 'SUBMITTED',
+                        'bg-rose-100 text-rose-700': exam.attempt.status.startsWith('BLOCKED'),
+                        'bg-amber-100 text-amber-700': exam.attempt.status === 'NEED_PROF_PERMISSION',
+                        'bg-indigo-100 text-indigo-700': exam.attempt.status === 'RETRY_APPROVED'
+                      }">
+                  {{ exam.attempt.status.split('_').join(' ') }}
+                </span>
+              </div>
+
+              <!-- ACTIONS -->
+              <div class="pt-4 flex items-center justify-between">
+                <ng-container *ngIf="!exam.attempt">
+                  <div *ngIf="!isExamStarted(exam)" 
+                       class="px-8 py-3 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-xl text-xs font-black tracking-widest uppercase text-center cursor-not-allowed">
+                      🔒 {{ getTimeUntilExam(exam) }}
+                  </div>
+                  <button *ngIf="isExamStarted(exam)"
+                          (click)="startAttempt(exam)"
+                          class="px-8 py-3 bg-indigo-600 hover:bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-indigo-600/20 active:scale-95">
+                    🎯 Initiate Exam
+                  </button>
+                </ng-container>
+
+                <button *ngIf="exam.attempt && (exam.attempt.status === 'IN_PROGRESS' || exam.attempt.status === 'RETRY_APPROVED')"
+                        (click)="startAttempt(exam)"
+                        class="px-8 py-3 bg-indigo-600 hover:bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-indigo-600/20 active:scale-95">
+                  Resume Session
+                </button>
+                
+                <button *ngIf="exam.attempt && (exam.attempt.status === 'SUBMITTED' || exam.attempt.status.startsWith('BLOCKED'))"
+                        (click)="requestRetry(exam.attempt.idAttempt)"
+                        class="px-8 py-3 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-amber-500/20 active:scale-95">
+                  Request Access Retry
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="exams.length === 0" class="py-20 flex flex-col items-center text-center space-y-4">
+          <div class="w-24 h-24 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-slate-300">
+            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+          </div>
+          <p class="text-lg font-bold text-slate-400">No active evaluations discovered in your session.</p>
+        </div>
+
+        <!-- PREMIUM HISTORY & CORRECTIONS SECTION -->
+        <div *ngIf="finishedExams.length > 0" class="pt-16 border-t border-slate-200/60 dark:border-slate-800/60 space-y-10">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h3 class="text-3xl font-black text-slate-900 dark:text-white font-outfit tracking-tight flex items-center gap-3">
+                <span class="w-2 h-8 bg-indigo-600 rounded-full"></span>
+                History & Corrections
+              </h3>
+              <p class="text-slate-500 dark:text-slate-400 font-medium text-sm mt-1">Review your past performances and access official correction keys.</p>
+            </div>
+            <span class="px-4 py-1.5 bg-slate-100 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] rounded-full border border-slate-200 dark:border-slate-700/50">
+              {{ finishedExams.length }} Archived Records
+            </span>
+          </div>
+          
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div *ngFor="let exam of finishedExams" 
+                 class="group relative bg-white/40 dark:bg-slate-900/40 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-[3rem] p-10 hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-2 transition-all duration-500 overflow-hidden">
+              
+              <!-- Decorative BG Pattern -->
+              <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500/5 rounded-full blur-3xl group-hover:bg-indigo-500/10 transition-colors"></div>
+              
+              <div class="relative z-10 flex flex-col h-full">
+                <div class="flex justify-between items-start mb-8">
+                  <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                      <span class="px-3 py-1 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-[9px] font-black uppercase tracking-widest rounded-lg border border-rose-100 dark:border-rose-800/50">
+                        Archive
+                      </span>
+                      <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[9px] font-black uppercase tracking-widest rounded-lg">
+                        {{ exam.examType }}
+                      </span>
+                    </div>
+                    <h4 class="text-2xl font-black text-slate-900 dark:text-white leading-tight font-outfit group-hover:text-indigo-600 transition-colors">
+                      {{ exam.title }}
+                    </h4>
+                  </div>
+                  <div class="w-14 h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-500 shadow-inner">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-4 py-6 border-y border-slate-100 dark:border-slate-800/50 my-2">
+                  <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+                    <svg class="w-4 h-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v12a2 2 0 002 2z"></path></svg>
+                    Completed: <span class="text-slate-900 dark:text-slate-200">{{ exam.finishedAt | date:'mediumDate' }}</span>
+                  </div>
+                  <div class="w-1 h-1 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
+                  <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+                    <svg class="w-4 h-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>{{ exam.duration }} Min</span>
+                  </div>
+                </div>
+
+                <div class="mt-8">
+                  <a *ngIf="exam.correctionPdfPath" [href]="getCorrectionUrl(exam.idExam)" target="_blank"
+                     class="group/btn w-full py-5 bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-black uppercase tracking-[0.2em] rounded-[2rem] transition-all hover:bg-indigo-600 dark:hover:bg-indigo-600 hover:text-white dark:hover:text-white shadow-xl hover:shadow-indigo-500/40 active:scale-95 text-center flex items-center justify-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-white/10 dark:bg-slate-900/10 flex items-center justify-center group-hover/btn:bg-white/20 transition-colors">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                    Official Correction
+                  </a>
+                  <div *ngIf="!exam.correctionPdfPath" class="flex flex-col items-center gap-3 py-4 grayscale opacity-40 bg-slate-50 dark:bg-slate-800/30 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-slate-500">Correction Pending</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRADES TAB CONTENT -->
+      <div *ngIf="activeTab === 'grades'" class="space-y-10 animate-in fade-in duration-500">
+        <div class="flex items-center justify-between">
+          <h3 class="text-2xl font-black text-slate-900 dark:text-white font-outfit">Academic Records</h3>
+          <button (click)="downloadTranscript()"
+                  [disabled]="isLoading || grades.length === 0"
+                  class="flex items-center gap-3 px-8 py-3 bg-indigo-600 hover:bg-indigo-700
+                         disabled:opacity-40 disabled:cursor-not-allowed
+                         text-white text-xs font-black uppercase tracking-widest
+                         rounded-2xl transition-all shadow-lg shadow-indigo-600/30 active:scale-95">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586
+                       a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Télécharger Relevé PDF
+          </button>
+        </div>
+        <!-- Badge Card -->
+        <div class="p-6 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-[2.5rem] shadow-sm mb-8">
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6 font-outfit">My Badge</h3>
+            
+            <div class="flex items-center gap-6">
+                
+                <!-- GOLD -->
+                <div *ngIf="badge === 'GOLD'" class="flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-full bg-yellow-400 flex items-center justify-center shadow-lg shadow-yellow-400/50 border-4 border-yellow-300">
+                        <span class="text-4xl">🥇</span>
+                    </div>
+                    <p class="mt-3 text-lg font-black text-yellow-500 uppercase tracking-widest">Gold</p>
+                    <p class="text-xs text-slate-400 mt-1">Average ≥ 16</p>
+                </div>
+
+                <!-- SILVER -->
+                <div *ngIf="badge === 'SILVER'" class="flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-full bg-slate-300 flex items-center justify-center shadow-lg shadow-slate-300/50 border-4 border-slate-200">
+                        <span class="text-4xl">🥈</span>
+                    </div>
+                    <p class="mt-3 text-lg font-black text-slate-400 uppercase tracking-widest">Silver</p>
+                    <p class="text-xs text-slate-400 mt-1">Average ≥ 14</p>
+                </div>
+
+                <!-- BRONZE -->
+                <div *ngIf="badge === 'BRONZE'" class="flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-full bg-orange-400 flex items-center justify-center shadow-lg shadow-orange-400/50 border-4 border-orange-300">
+                        <span class="text-4xl">🥉</span>
+                    </div>
+                    <p class="mt-3 text-lg font-black text-orange-500 uppercase tracking-widest">Bronze</p>
+                    <p class="text-xs text-slate-400 mt-1">Average ≥ 10</p>
+                </div>
+
+                <!-- KEEP GROWING -->
+                <div *ngIf="badge === 'KEEP_GROWING'" class="flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-full bg-indigo-100 flex items-center justify-center shadow-lg border-4 border-indigo-200">
+                        <span class="text-4xl">🌱</span>
+                    </div>
+                    <p class="mt-3 text-lg font-black text-indigo-400 uppercase tracking-widest">Keep Growing</p>
+                    <p class="text-xs text-slate-400 mt-1">Average &lt; 10</p>
+                </div>
+
+                <!-- Info -->
+                <div class="ml-6">
+                    <p class="text-slate-500 text-sm">Your weighted average</p>
+                    <p class="text-5xl font-black text-indigo-600 dark:text-indigo-400 mt-1">
+                        {{ average | number:'1.2-2' }}
+                        <span class="text-xl text-slate-400">/20</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PREMIUM GRADES VIEW -->
+        <div class="space-y-16">
+          <div *ngFor="let group of groupedGrades" class="animate-in fade-in slide-in-from-bottom-8 duration-700">
+            
+            <div class="group relative mb-6">
+              <div class="absolute inset-0 bg-indigo-600/5 blur-2xl rounded-full -z-10"></div>
+              <div class="flex items-center justify-between p-5 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-white dark:border-slate-800/50 rounded-3xl shadow-lg">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/20">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                  </div>
+                  <div>
+                    <h4 class="text-xl font-black text-slate-900 dark:text-white font-outfit tracking-tight">{{ group.course.name }}</h4>
+                    <div class="flex items-center gap-2 mt-0.5">
+                      <span class="px-2 py-0.5 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-[8px] font-black uppercase tracking-widest rounded-md">{{ group.course.code }}</span>
+                      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">• {{ group.grades.length }} eval.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- EVALUATIONS TABLE : CLEAN & MODERN -->
+            <div class="bg-white/40 dark:bg-slate-950/20 backdrop-blur-sm border border-slate-200 dark:border-slate-800/60 rounded-[2rem] overflow-hidden shadow-xl">
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-sm">
+                  <thead>
+                    <tr class="bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
+                      <th class="px-6 py-4 text-left text-[9px] font-black text-slate-400 uppercase tracking-widest">Evaluation</th>
+                      <th class="px-6 py-4 text-center text-[9px] font-black text-slate-400 uppercase tracking-widest">Type</th>
+                      <th class="px-6 py-4 text-center text-[9px] font-black text-slate-400 uppercase tracking-widest">Result</th>
+                      <th class="px-6 py-4 text-center text-[9px] font-black text-slate-400 uppercase tracking-widest">Status</th>
+                      <th class="px-6 py-4 text-right text-[9px] font-black text-slate-400 uppercase tracking-widest">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800/50">
+                    <tr *ngFor="let grade of group.grades" class="group/row hover:bg-white/80 dark:hover:bg-slate-900/80 transition-colors duration-300">
+                      <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                          <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover/row:bg-indigo-600 group-hover/row:text-white transition-all duration-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                          </div>
+                          <div>
+                            <span class="block text-base font-black text-slate-800 dark:text-white font-outfit leading-none">{{ grade?.exam?.title || 'Unknown Exam' }}</span>
+                            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-tighter mt-1">{{ grade?.exam?.finishedAt | date:'mediumDate' }}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-6 py-4 text-center">
+                        <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[8px] font-black uppercase rounded-md border border-slate-200/50 dark:border-slate-700/50">
+                          {{ grade?.exam?.examType }}
+                        </span>
+                      </td>
+                      <td class="px-6 py-4 text-center">
+                        <div class="inline-flex items-baseline gap-0.5">
+                          <span class="text-xl font-black text-slate-900 dark:text-white tabular-nums tracking-tighter">{{ grade.score }}</span>
+                          <span class="text-[10px] font-bold text-slate-400">/20</span>
+                        </div>
+                      </td>
+                      <td class="px-6 py-4 text-center">
+                        <span class="px-3 py-1 text-[8px] font-black uppercase tracking-widest rounded-lg shadow-sm inline-block"
+                              [ngClass]="{
+                                'bg-emerald-100 text-emerald-700 border border-emerald-200': grade.status === 'PASSED',
+                                'bg-rose-100 text-rose-700 border border-rose-200': grade.status === 'FAILED',
+                                'bg-amber-100 text-amber-700 border border-amber-200': grade.status === 'PENDING'
+                              }">
+                          {{ grade.status }}
+                        </span>
+                      </td>
+                      <td class="px-6 py-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                          <button (click)="openReclamationModal(grade.idGrade)" 
+                                  class="p-2 bg-slate-100 dark:bg-slate-800 hover:bg-rose-600 hover:text-white rounded-xl transition-all shadow-sm"
+                                  title="Submit Dispute">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                          </button>
+                          <a *ngIf="grade.exam?.correctionPdfPath" 
+                             [href]="getCorrectionUrl(grade.exam.idExam)" 
+                             target="_blank"
+                             class="p-2 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white rounded-xl transition-all shadow-sm"
+                             title="View Correction">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GRADE EVOLUTION CHART -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-8 shadow-md">
+          <div class="flex items-center justify-between mb-8">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center text-indigo-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+              </div>
+              <div>
+                <h4 class="text-xl font-black text-slate-900 dark:text-white font-outfit">Grade Evolution</h4>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Performance Trajectory</p>
+              </div>
+            </div>
+            <!-- Legend -->
+            <div class="hidden md:flex items-center gap-4">
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><span class="text-[10px] font-bold text-slate-400 uppercase">≥14</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-500"></span><span class="text-[10px] font-bold text-slate-400 uppercase">10-13</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span><span class="text-[10px] font-bold text-slate-400 uppercase">&lt;10</span></div>
+            </div>
+          </div>
+
+          <div *ngIf="gradeEvolution.length === 0" class="text-center text-slate-400 italic py-12 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[2rem]">
+            No evolution data yet.
+          </div>
+
+          <!-- SVG LINE CHART -->
+          <div *ngIf="gradeEvolution.length > 0" class="relative">
+            <svg [attr.viewBox]="'0 0 600 220'" class="w-full h-auto" style="min-height: 220px;">
+              <defs>
+                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6366f1" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#6366f1" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Grid lines + Y labels -->
+              <ng-container *ngFor="let val of chartGridLines">
+                <line [attr.x1]="50" [attr.y1]="getChartY(val)"
+                      [attr.x2]="570" [attr.y2]="getChartY(val)"
+                      stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+                <text [attr.x]="42" [attr.y]="getChartY(val) + 4"
+                      text-anchor="end"
+                      style="font-size:10px;font-weight:700;fill:#94a3b8;">
+                  {{ val }}
+                </text>
+              </ng-container>
+
+              <!-- Pass line at 10 -->
+              <line [attr.x1]="50" [attr.y1]="getChartY(10)"
+                    [attr.x2]="570" [attr.y2]="getChartY(10)"
+                    stroke="#f43f5e" stroke-width="1" stroke-dasharray="6,3" opacity="0.4"/>
+              <text [attr.x]="575" [attr.y]="getChartY(10) + 4"
+                    style="font-size:8px;font-weight:800;fill:#f43f5e;text-transform:uppercase;letter-spacing:0.1em;">
+                PASS
+              </text>
+
+              <!-- Area fill -->
+              <path [attr.d]="chartAreaPath" fill="url(#chartGradient)"/>
+
+              <!-- Line -->
+              <path [attr.d]="chartLinePath" fill="none" stroke="#6366f1" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Data Points + Score Labels -->
+              <ng-container *ngFor="let entry of gradeEvolution; let i = index">
+                <!-- Outer glow -->
+                <circle [attr.cx]="getChartX(i)" [attr.cy]="getChartY(entry.value)"
+                        r="8" [attr.fill]="getPointColor(entry.value)" opacity="0.15"/>
+                <!-- Point -->
+                <circle [attr.cx]="getChartX(i)" [attr.cy]="getChartY(entry.value)"
+                        r="5" [attr.fill]="getPointColor(entry.value)"
+                        stroke="white" stroke-width="2.5"/>
+                <!-- Score label above point -->
+                <text [attr.x]="getChartX(i)" [attr.y]="getChartY(entry.value) - 14"
+                      text-anchor="middle"
+                      [style.fill]="getPointColor(entry.value)"
+                      style="font-size:11px;font-weight:900;">
+                  {{ entry.value }}
+                </text>
+                <!-- X-axis label -->
+                <text [attr.x]="getChartX(i)" [attr.y]="210"
+                      text-anchor="middle"
+                      style="font-size:9px;font-weight:700;fill:#94a3b8;"
+                      [attr.transform]="'rotate(-15,' + getChartX(i) + ',210)'">
+                  {{ entry.key }}
+                </text>
+              </ng-container>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECLAMATIONS TAB CONTENT -->
+      <div *ngIf="activeTab === 'reclamations'" class="space-y-12 animate-in fade-in duration-500">
+        
+        <!-- SECTION 1: ACTIVE CLAIMS -->
+        <section class="space-y-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-2xl font-black text-slate-900 dark:text-white font-outfit tracking-tight">Active Academic Claims</h3>
+            <span class="px-4 py-1.5 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-[10px] font-black uppercase tracking-widest rounded-full">
+              {{ pendingReclamations.length }} In Progress
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-6">
+            <div *ngFor="let rec of pendingReclamations" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-8 shadow-lg group">
+              <div class="flex flex-col md:flex-row justify-between gap-6">
+                <div class="flex-1 space-y-4">
+                  <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 bg-amber-100 text-amber-700 text-[10px] font-black uppercase rounded-lg italic">Pending Review</span>
+                    <h4 class="text-lg font-black text-slate-900 dark:text-white">{{ rec?.grade?.exam?.title || 'Unknown Exam' }}</h4>
+                  </div>
+                  <p class="text-slate-600 dark:text-slate-400 italic">"{{ rec.description }}"</p>
+                  <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Submitted: {{ rec.submittedAt | date:'medium' }}</div>
+                </div>
+                
+                <div class="flex items-center gap-3 self-end md:self-center">
+                  <button (click)="openEditReclamationModal(rec)" class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-indigo-600 hover:text-white transition-all flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                  </button>
+                  <button (click)="deleteReclamation(rec.idReclamation)" class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-all flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="pendingReclamations.length === 0" class="py-10 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[2rem] text-slate-400 font-bold italic text-sm">
+              No active claims found.
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: RESOLUTION HISTORY -->
+        <section class="space-y-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-2xl font-black text-slate-900 dark:text-white font-outfit tracking-tight">Resolution History</h3>
+            <span class="px-4 py-1.5 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-black uppercase tracking-widest rounded-full">
+              {{ resolvedReclamations.length }} Decisions Made
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-8">
+            <div *ngFor="let rec of resolvedReclamations" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[3rem] p-10 shadow-lg group">
+              <div class="flex flex-col lg:flex-row justify-between gap-10">
+                <!-- Left: Student Claim -->
+                <div class="flex-1 space-y-6">
+                  <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                    </div>
+                    <div>
+                      <h5 class="text-base font-black text-slate-900 dark:text-white">Your Statement</h5>
+                      <p class="text-xs font-bold text-slate-400 font-mono">ID: #REC-{{ rec.idReclamation }}</p>
+                    </div>
+                  </div>
+                  <div class="p-6 bg-slate-50 dark:bg-slate-950/50 rounded-2xl border border-slate-100 dark:border-slate-800 italic text-slate-600 dark:text-slate-400 leading-relaxed">
+                    "{{ rec.description }}"
+                  </div>
+                </div>
+
+                <!-- Right: Professor Feedback -->
+                <div class="flex-1 space-y-6 lg:border-l lg:border-slate-100 lg:dark:border-slate-800 lg:pl-10">
+                  <div class="flex justify-between items-center mb-2">
+                    <div class="flex items-center gap-4">
+                      <div class="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                      </div>
+                      <div>
+                        <h5 class="text-base font-black text-slate-900 dark:text-white">Professor Response</h5>
+                        <p class="text-xs font-bold text-slate-400">Academic Review Panel</p>
+                      </div>
+                    </div>
+                    <span class="px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm"
+                          [ngClass]="{
+                            'bg-emerald-100 text-emerald-700': rec.reclamationStatus === 'ACCEPTED',
+                            'bg-rose-100 text-rose-700': rec.reclamationStatus === 'REJECTED'
+                          }">
+                      {{ rec.reclamationStatus }}
+                    </span>
+                  </div>
+
+                  <div *ngIf="rec.teacherComment" class="relative">
+                     <div class="p-6 bg-indigo-600 dark:bg-indigo-600 rounded-3xl text-indigo-50 leading-relaxed font-outfit shadow-xl shadow-indigo-600/20">
+                       {{ rec.teacherComment }}
+                     </div>
+                     <div class="absolute -left-2 top-6 w-4 h-4 bg-indigo-600 rotate-45"></div>
+                  </div>
+
+                  <div class="text-right pt-4">
+                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest italic">Decision Finalized: {{ rec.resolvedAt | date:'medium' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="resolvedReclamations.length === 0" class="py-10 text-center text-slate-400 font-bold italic">
+              No historical decisions found.
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECLAMATION MODAL - PREMIUM -->
+  <div *ngIf="showReclamationModal" class="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-300">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[3rem] p-12 w-full max-w-2xl shadow-2xl relative overflow-hidden">
+      <!-- Decorative BG -->
+      <div class="absolute top-0 right-0 w-48 h-48 bg-indigo-500/5 rounded-full blur-3xl -mr-24 -mt-24"></div>
+      
+      <div class="relative z-10">
+        <div class="flex items-center gap-4 mb-10">
+          <div class="w-16 h-16 rounded-3xl bg-indigo-600 flex items-center justify-center text-white shadow-xl shadow-indigo-600/30">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+          </div>
+          <div>
+            <h3 class="text-4xl font-black text-slate-900 dark:text-white font-outfit tracking-tighter">{{ isEditMode ? 'Edit' : 'Submit' }} Case Review</h3>
+            <p class="text-slate-500 dark:text-slate-400 font-medium">Academic Dispute and Grade Validation Request</p>
+          </div>
+        </div>
+        
+        <div class="space-y-6">
+          <div class="space-y-2">
+            <label class="block text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Context & Justification</label>
+            <textarea [(ngModel)]="reclamationForm.description" 
+              class="w-full p-6 bg-slate-50 dark:bg-slate-950/50 border-2 border-slate-100 dark:border-slate-800 rounded-[2rem] focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-800 dark:text-slate-200 leading-relaxed font-outfit" 
+              rows="6" placeholder="Describe the reason for your dispute here..."></textarea>
+          </div>
+          
+          <div class="p-6 bg-amber-50 dark:bg-amber-900/20 rounded-2xl border border-amber-200/50 dark:border-amber-800/50 flex items-start gap-4">
+            <div class="w-8 h-8 rounded-full bg-amber-200 dark:bg-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-200 shrink-0 mt-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <p class="text-sm font-medium text-amber-800 dark:text-amber-200 leading-relaxed">Disputes will be reviewed by the respective professor. Ensure your justification is clear and academic.</p>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-6 mt-12">
+          <button (click)="closeReclamationModal()" class="px-8 py-3 text-sm font-black uppercase tracking-widest text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">Abort</button>
+          <button (click)="submitReclamation()" class="px-10 py-4 bg-indigo-600 hover:bg-slate-900 text-white text-sm font-black uppercase tracking-widest rounded-2xl transition-all shadow-xl shadow-indigo-600/30 active:scale-95">
+            Confirm Submission
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WARNING MODAL (1st FRAUD) -->
+  <div *ngIf="showWarningModal" class="fixed inset-0 z-[150] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl p-8 border border-amber-500/30">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-600">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        </div>
+        <h3 class="text-2xl font-black text-slate-900 dark:text-white">Security Warning</h3>
+      </div>
+      <p class="text-slate-600 dark:text-slate-300 font-medium mb-8 leading-relaxed">
+        We detected that you switched tabs or lost focus on the exam window. This is considered an academic violation. If you do this again, your exam will be permanently blocked and flagged for fraud.
+      </p>
+      <div class="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
+        <button (click)="dismissWarning()" class="px-8 py-3 bg-amber-500 hover:bg-amber-600 text-white font-black uppercase tracking-widest rounded-xl transition-all shadow-lg active:scale-95">I Understand</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCKED MODAL (2nd FRAUD) -->
+  <div *ngIf="isBlocked" class="fixed inset-0 z-[150] flex items-center justify-center bg-rose-900/80 backdrop-blur-md animate-in zoom-in-95 duration-500">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-[2rem] shadow-2xl overflow-hidden text-center">
+      <div class="h-32 bg-rose-500 w-full flex items-center justify-center">
+        <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+      </div>
+      <div class="p-10">
+        <h3 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight mb-4">Exam Terminated</h3>
+        <p class="text-lg text-slate-600 dark:text-slate-400 mb-8 leading-relaxed">
+          You have repeatedly switched out of the exam environment. Your attempt has been locked due to suspected academic fraud.
+        </p>
+        <p class="text-sm font-bold uppercase tracking-widest text-rose-500 mb-10">Status: BLOCKED_FRAUD</p>
+        
+        <div class="flex flex-col gap-4">
+          <button (click)="requestRetry(activeAttemptId!)" class="w-full py-4 bg-amber-500 hover:bg-amber-600 text-white font-black uppercase tracking-widest rounded-2xl transition-all shadow-xl shadow-amber-500/20 active:scale-95">
+            Demander un rattrapage / Request Retry
+          </button>
+          <button (click)="isBlocked = false" class="w-full py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-black uppercase tracking-widest rounded-2xl hover:bg-slate-200 transition-all">
+            Return to Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI ANALYSIS MODAL - PREMIUM EXPERT REPORT -->
+  <div *ngIf="aiAnalysisResult" class="fixed inset-0 z-[250] flex items-center justify-center p-6 bg-slate-950/90 backdrop-blur-xl animate-in zoom-in-95 duration-300 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[3.5rem] p-10 w-full max-w-2xl shadow-2xl relative overflow-hidden my-auto">
+      <!-- Decorative BG -->
+      <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -mr-32 -mt-32"></div>
+
+      <button (click)="closeAIAnalysis()" class="absolute top-8 right-8 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors z-10">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+      
+      <div class="relative z-10 flex items-center gap-6 mb-10">
+        <div class="w-20 h-20 rounded-[2rem] bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-2xl shadow-indigo-500/40">
+          <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+        </div>
+        <div>
+          <h3 class="text-4xl font-black text-slate-900 dark:text-white tracking-tighter font-outfit">IA Insight Expert</h3>
+          <p class="text-indigo-500 font-black uppercase tracking-widest text-[10px] mt-1">Rapport Pédagogique Intelligent</p>
+        </div>
+      </div>
+
+      <div class="relative z-10 space-y-8">
+        <!-- Performance Cards Row (Vibrant Colors) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-blue-50 dark:bg-blue-950/20 p-5 rounded-3xl border border-blue-100 dark:border-blue-800 shadow-sm transition-transform hover:scale-105">
+            <p class="text-[10px] font-black uppercase text-blue-500 tracking-widest mb-1">Current Status</p>
+            <div class="flex items-center gap-2">
+              <span class="text-xl">📊</span>
+              <span class="font-black text-slate-800 dark:text-white uppercase">{{ getAILine(2) || 'BRONZE' }}</span>
+            </div>
+          </div>
+          <div class="bg-emerald-50 dark:bg-emerald-950/20 p-5 rounded-3xl border border-emerald-100 dark:border-emerald-800 shadow-sm transition-transform hover:scale-105">
+            <p class="text-[10px] font-black uppercase text-emerald-500 tracking-widest mb-1">Trend</p>
+            <div class="flex items-center gap-2">
+              <span class="text-xl">📈</span>
+              <span class="font-black text-slate-800 dark:text-white uppercase">{{ getAILine(3) || 'STABLE' }}</span>
+            </div>
+          </div>
+          <div class="bg-rose-50 dark:bg-rose-950/20 p-5 rounded-3xl border border-rose-100 dark:border-rose-800 shadow-sm transition-transform hover:scale-105">
+            <p class="text-[10px] font-black uppercase text-rose-500 tracking-widest mb-1">Estimated Success</p>
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🎯</span>
+              <span class="font-black text-slate-800 dark:text-white">{{ getAILine(4) || '60%' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deep Analysis Blocks -->
+        <div class="space-y-6">
+          <!-- Strength Block (Violet Theme) -->
+          <div class="bg-violet-50 dark:bg-violet-950/20 p-6 rounded-[2.5rem] border border-violet-100 dark:border-violet-900/30 relative group">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 bg-violet-100 dark:bg-violet-900/50 rounded-xl flex items-center justify-center text-violet-600">🌟</span>
+              <h4 class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">Major Strength</h4>
+            </div>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+              {{ getAIField('🌟 MAJOR STRENGTH :') }}
+            </p>
+          </div>
+
+          <!-- Growth Block (Amber Theme) -->
+          <div class="bg-amber-50 dark:bg-amber-950/20 p-6 rounded-[2.5rem] border border-amber-100 dark:border-amber-900/30">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 bg-amber-100 dark:bg-amber-900/50 rounded-xl flex items-center justify-center text-amber-600">🛠️</span>
+              <h4 class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">Growth Area</h4>
+            </div>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+              {{ getAIField('🛠️ GROWTH AREA :') }}
+            </p>
+          </div>
+
+          <!-- Expert Tip (Gradient Theme) -->
+          <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 rounded-[2.5rem] text-white shadow-xl shadow-indigo-500/30">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-lg">💡</span>
+              <h4 class="text-[10px] font-black uppercase tracking-widest opacity-80 text-indigo-100">Recommended Strategy</h4>
+            </div>
+            <p class="text-lg font-bold leading-tight italic">
+              "{{ getAIField('💡 EXPERT STRATEGY :') }}"
+            </p>
+          </div>
+        </div>
+
+        <div class="text-center pt-4 border-t border-slate-100 dark:border-slate-800">
+           <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">Inspirational Thought</p>
+           <p class="text-slate-600 dark:text-slate-400 font-medium italic text-lg font-outfit">
+             {{ getAIField('✨ DAILY THOUGHT :') }}
+           </p>
+        </div>
+      </div>
+      
+      <div class="mt-10 flex justify-center">
+        <button (click)="closeAIAnalysis()" class="px-12 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-transform active:scale-95 shadow-xl">
+          Finish Analysis
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

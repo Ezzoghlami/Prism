@@ -1,0 +1,130 @@
+<div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden animate-in fade-in duration-500 max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="p-10 bg-slate-50/50 border-b border-slate-100">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <div class="flex items-center gap-3">
+                    <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Application management</h2>
+                    <span *ngIf="!loading && !loadError && rows.length" class="px-2.5 py-0.5 bg-indigo-50 text-indigo-600 text-[10px] font-bold rounded-full uppercase tracking-widest border border-indigo-100/50">
+                        {{ displayRows.length }} / {{ rows.length }}
+                    </span>
+                </div>
+                <p class="text-slate-500 text-sm mt-1 font-medium italic">Review and respond to student applications.</p>
+            </div>
+
+            <!-- Date Filters -->
+            <div *ngIf="!loading && !loadError && rows.length" class="flex flex-wrap items-center gap-3">
+                <div class="flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+                    <button type="button" 
+                            (click)="applyPreset('7d')"
+                            [class.bg-slate-900]="activePreset === '7d'"
+                            [class.text-white]="activePreset === '7d'"
+                            class="px-4 py-1.5 text-xs font-bold rounded-lg transition-all hover:bg-slate-50 hover:text-slate-900"
+                            [class.hover:bg-slate-800]="activePreset === '7d'">
+                        7j
+                    </button>
+                    <button type="button" 
+                            (click)="applyPreset('30d')"
+                            [class.bg-slate-900]="activePreset === '30d'"
+                            [class.text-white]="activePreset === '30d'"
+                            class="px-4 py-1.5 text-xs font-bold rounded-lg transition-all hover:bg-slate-50 hover:text-slate-900"
+                            [class.hover:bg-slate-800]="activePreset === '30d'">
+                        30j
+                    </button>
+                    <button type="button" 
+                            (click)="applyPreset('month')"
+                            [class.bg-slate-900]="activePreset === 'month'"
+                            [class.text-white]="activePreset === 'month'"
+                            class="px-4 py-1.5 text-xs font-bold rounded-lg transition-all hover:bg-slate-50 hover:text-slate-900"
+                            [class.hover:bg-slate-800]="activePreset === 'month'">
+                        Month
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <input type="date" 
+                           [(ngModel)]="filterDateCandidature"
+                           (ngModelChange)="onFilterDateChange()" 
+                           class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm">
+                    
+                    <button *ngIf="hasActiveDateFilter"
+                            (click)="clearDateFilter()"
+                            class="p-2 bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-600 rounded-xl transition-all shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading/Error States -->
+    <div *ngIf="loading" class="p-20 flex flex-col items-center justify-center">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600"></div>
+    </div>
+    <div *ngIf="loadError" class="m-8 p-4 bg-rose-50 border border-rose-100 rounded-2xl text-rose-700 text-sm font-bold flex items-center gap-3 italic">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        {{ loadError }}
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto" *ngIf="!loading && !loadError && rows.length > 0 && displayRows.length > 0">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50/50 text-slate-500 text-[10px] font-extrabold uppercase tracking-widest italic">
+                    <th class="px-8 py-4 border-b border-slate-100">Submitted on</th>
+                    <th class="px-8 py-4 border-b border-slate-100">Internship</th>
+                    <th class="px-8 py-4 border-b border-slate-100">Status</th>
+                    <th class="px-8 py-4 border-b border-slate-100 text-right">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-slate-50">
+                <tr *ngFor="let row of displayRows" class="hover:bg-slate-50/30 transition-colors group">
+                    <td class="px-8 py-6 whitespace-nowrap">
+                        <div class="text-sm font-bold text-slate-900 italic">{{ row.dateCandidature | date:'dd/MM/yyyy' }}</div>
+                        <div class="text-[10px] text-slate-400 font-bold tracking-tighter uppercase mt-0.5">{{ row.dateCandidature | date:'HH:mm' }}</div>
+                    </td>
+                    <td class="px-8 py-6">
+                        <div class="text-sm font-bold text-slate-700 italic group-hover:text-indigo-600 transition-colors">{{ row.titreStage }}</div>
+                    </td>
+                    <td class="px-8 py-6 whitespace-nowrap">
+                        <span class="px-3 py-1 text-[10px] font-extrabold rounded-full transition-all uppercase tracking-widest border border-transparent shadow-sm"
+                            [ngClass]="{
+                              'bg-emerald-100 text-emerald-700 border-emerald-200/50': row.statusS === 'ACCEPTEE',
+                              'bg-rose-100 text-rose-700 border-rose-200/50': row.statusS === 'REFUSEE',
+                              'bg-amber-100 text-amber-700 border-amber-200/50': row.statusS === 'EN_ATTENTE'
+                            }">
+                            {{ row.statusS === 'EN_ATTENTE' ? 'Pending' : (row.statusS === 'ACCEPTEE' ? 'Accepted' : 'Rejected') }}
+                        </span>
+                    </td>
+                    <td class="px-8 py-6 text-right whitespace-nowrap">
+                        <button (click)="onVoir(row)" 
+                                title="View application"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-xl hover:bg-slate-50 hover:border-indigo-200 hover:text-indigo-600 transition-all shadow-sm italic">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            Review
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty States -->
+    <div *ngIf="!loading && !loadError && rows.length > 0 && displayRows.length === 0" class="flex flex-col items-center justify-center py-24 text-center">
+        <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 text-slate-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 tracking-tight">No results for these filters</h3>
+        <p class="text-slate-500 text-sm mt-1 italic">Try changing the date or clearing the filter.</p>
+        <button (click)="clearDateFilter()" class="mt-4 text-indigo-600 font-bold text-sm hover:underline italic">Reset</button>
+    </div>
+
+    <div *ngIf="!loading && !loadError && rows.length === 0" class="flex flex-col items-center justify-center py-24 text-center">
+        <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 text-slate-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 tracking-tight">No applications yet</h3>
+        <p class="text-slate-500 text-sm mt-1 italic">When a student applies, their profile will show up here.</p>
+    </div>
+</div>

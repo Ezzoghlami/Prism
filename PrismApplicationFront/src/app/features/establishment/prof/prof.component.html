@@ -1,0 +1,195 @@
+<section class="prof-page">
+  <div *ngIf="loading" class="flex flex-col items-center justify-center py-12">
+    <div class="w-8 h-8 border-4 border-rose-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+    <p class="text-slate-500 dark:text-slate-400">Loading teacher data...</p>
+  </div>
+
+  <div *ngIf="!loading && !teacherId" class="p-4 rounded-2xl bg-rose-500/10 backdrop-blur-md border border-rose-500/20 text-rose-700 dark:text-rose-400">{{ errorMsg }}</div>
+
+  <div *ngIf="!loading && teacherId">
+    <div class="rounded-3xl p-6 mb-6 relative overflow-hidden bg-gradient-to-br from-indigo-50/50 via-purple-50/50 to-pink-50/50 dark:from-slate-900 dark:via-indigo-950/30 dark:to-slate-900">
+      <div class="absolute -top-32 -left-32 w-[600px] h-[600px] bg-rose-300/30 dark:bg-rose-600/20 rounded-full mix-blend-multiply dark:mix-blend-lighten filter blur-[100px] opacity-70 animate-blob"></div>
+      <div class="absolute top-1/2 -right-32 w-[500px] h-[500px] bg-amber-300/30 dark:bg-amber-600/20 rounded-full mix-blend-multiply dark:mix-blend-lighten filter blur-[100px] opacity-70 animate-blob animation-delay-2000"></div>
+      
+      <div class="relative z-10 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1">Faculty Workspace</p>
+          <h2 class="text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-rose-900 to-amber-900 dark:from-rose-100 dark:to-amber-200 font-outfit">
+            <span *ngIf="teacherFirstName && teacherName">{{ teacherFirstName }} {{ teacherName }}</span>
+            <span *ngIf="!teacherFirstName && teacherName">{{ teacherName }}</span>
+            <span *ngIf="!teacherFirstName && !teacherName">Teacher {{ teacherId }}</span>
+          </h2>
+        </div>
+        <a [routerLink]="['/prof', 'home']" [queryParams]="{ teacherId: teacherId }" class="relative group inline-flex items-center justify-center px-5 py-2.5 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-0.5 focus:outline-none rounded-xl overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-r from-rose-500 to-amber-500 shadow-lg shadow-rose-500/30 transition-all duration-300 group-hover:shadow-rose-500/50 z-0"></div>
+          <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0"></div>
+          <span class="relative z-10 flex items-center">
+            <span class="material-icons text-lg mr-2">chat</span>
+            Chat with AI
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div class="rounded-3xl bg-white/60 dark:bg-slate-800/60 backdrop-blur-xl border border-white/50 dark:border-slate-700/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-6" *ngIf="calendarReady">
+      <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Weekly Schedule</h3>
+        <p class="text-sm font-bold text-slate-500 dark:text-slate-400">Click a class session to take attendance for that class and date.</p>
+      </div>
+      <div class="p-4">
+        <full-calendar [options]="calendarOptions"></full-calendar>
+      </div>
+    </div>
+
+    <div *ngIf="!calendarReady" class="p-4 rounded-2xl bg-slate-500/10 border border-slate-500/20 text-slate-600 dark:text-slate-400 text-sm mb-6">Calendar loads in the browser only.</div>
+
+    <div *ngIf="!selectedSession" class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 text-center mb-6">
+      <span class="material-icons text-3xl text-slate-400 mb-2">touch_app</span>
+      <p class="text-slate-500 dark:text-slate-400 font-medium">Select a class session in the calendar above. The student list will appear here.</p>
+    </div>
+
+    <div *ngIf="selectedSession" class="rounded-3xl bg-white/60 dark:bg-slate-800/60 backdrop-blur-xl border border-white/50 dark:border-slate-700/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-6">
+      <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-1">Attendance - {{ selectedSession.className }}</h3>
+          <div class="text-sm font-medium text-slate-500 dark:text-slate-400">
+            {{ selectedSession.attendanceDate }} ·
+            {{ selectedSession.courseLabel }}
+            <span *ngIf="selectedSession.sessionType"> · {{ selectedSession.sessionType }}</span>
+            <span *ngIf="selectedSession.room"> · {{ selectedSession.room }}</span>
+          </div>
+        </div>
+        <button type="button" (click)="clearSession()" class="px-4 py-2 rounded-xl font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors text-sm">
+          Clear selection
+        </button>
+      </div>
+      <div class="p-6">
+        <div *ngIf="sessionLoading" class="flex items-center justify-center py-8">
+          <div class="w-6 h-6 border-4 border-rose-500 border-t-transparent rounded-full animate-spin"></div>
+          <span class="ml-2 text-slate-500 dark:text-slate-400">Loading students...</span>
+        </div>
+
+        <div *ngIf="!sessionLoading && sessionError" class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 mb-4">{{ sessionError }}</div>
+
+        <div *ngIf="!sessionLoading && !sessionError" class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-900">
+              <tr>
+                <th class="px-4 py-3 text-left font-black text-slate-500 dark:text-slate-400 uppercase text-xs w-10">#</th>
+                <th class="px-4 py-3 text-left font-black text-slate-500 dark:text-slate-400 uppercase text-xs">Student</th>
+                <th class="px-4 py-3 text-left font-black text-slate-500 dark:text-slate-400 uppercase text-xs">Email</th>
+                <th class="px-4 py-3 text-left font-black text-slate-500 dark:text-slate-400 uppercase text-xs">Attendance</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+              <tr *ngFor="let s of sessionStudents; let i = index" class="hover:bg-slate-50 dark:hover:bg-slate-900/50">
+                <td class="px-4 py-3 text-slate-500 dark:text-slate-400">{{ i + 1 }}</td>
+                <td class="px-4 py-3 font-bold text-slate-700 dark:text-slate-200">{{ s.prenom }} {{ s.nom }}</td>
+                <td class="px-4 py-3 text-slate-500 dark:text-slate-400">{{ s.email }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-1">
+                    <input type="radio" autocomplete="off" class="hidden" [name]="'att-sess-' + selectedSession.slotId + '-' + s.id" [id]="'pres-sess-' + selectedSession.slotId + '-' + s.id" [checked]="sessionAttendance[s.id!] === AttendanceStatus.PRESENT" (change)="setSessionAttendance(s.id!, AttendanceStatus.PRESENT)" />
+                    <label [for]="'pres-sess-' + selectedSession.slotId + '-' + s.id" [ngClass]="getPresentLabelClass(s.id!)">Present</label>
+                    
+                    <input type="radio" autocomplete="off" class="hidden" [name]="'att-sess-' + selectedSession.slotId + '-' + s.id" [id]="'abs-sess-' + selectedSession.slotId + '-' + s.id" [checked]="sessionAttendance[s.id!] === AttendanceStatus.ABSENT" (change)="setSessionAttendance(s.id!, AttendanceStatus.ABSENT)" />
+                    <label [for]="'abs-sess-' + selectedSession.slotId + '-' + s.id" [ngClass]="getAbsentLabelClass(s.id!)">Absent</label>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="sessionStudents.length === 0">
+                <td colspan="4" class="px-4 py-6 text-center text-slate-500 dark:text-slate-400">No students in this class</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="flex justify-end mt-4" *ngIf="!sessionLoading && !sessionError && sessionStudents.length > 0">
+          <button [disabled]="savingSession" (click)="saveSessionAttendance()" class="relative group inline-flex items-center justify-center px-5 py-2.5 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-0.5 focus:outline-none rounded-xl overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-r from-rose-500 to-amber-500 shadow-lg shadow-rose-500/30 transition-all duration-300 group-hover:shadow-rose-500/50 z-0"></div>
+            <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0"></div>
+            <span class="relative z-10 flex items-center">
+              <span *ngIf="savingSession" class="material-icons animate-spin mr-2">sync</span>
+              {{ savingSession ? 'Saving...' : 'Submit attendance' }}
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-6 pt-2">
+      <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-3">
+        <span class="material-icons text-3xl text-rose-600 dark:text-rose-400">school</span>
+        My Classes & Courses
+      </h3>
+      <p class="text-sm font-bold text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-widest">Click to view assigned courses</p>
+    </div>
+    
+    <div *ngIf="classes.length === 0" class="p-6 rounded-3xl bg-blue-500/10 border border-blue-500/20 text-blue-700 dark:text-blue-400 font-bold">📚 No classes scheduled yet. Check back soon!</div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div *ngFor="let detail of classDetails" class="group relative rounded-3xl overflow-hidden backdrop-blur-xl border transition-all duration-300 cursor-pointer hover:-translate-y-2 hover:shadow-2xl" 
+           style="background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(249,240,255,0.5) 50%, rgba(224,242,254,0.4) 100%); border-color: rgba(255,255,255,0.6); box-shadow: 0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.6);"
+           [class.dark]="true"
+           (click)="toggleClass(detail)">
+        <!-- Dark mode background -->
+        <div class="absolute inset-0 opacity-0 dark:opacity-100 transition-opacity" style="background: linear-gradient(135deg, rgba(30,41,59,0.8) 0%, rgba(15,23,42,0.9) 100%); z-index: 0;"></div>
+        
+        <!-- Animated gradient orb -->
+        <div class="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-rose-400/30 via-amber-300/20 to-transparent rounded-full filter blur-3xl -mr-20 -mt-20 group-hover:blur-2xl group-hover:scale-110 transition-all duration-500"></div>
+        
+        <!-- Card content -->
+        <div class="relative z-10 p-6 space-y-4">
+          <!-- Header with icon and name -->
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-4 flex-1 min-w-0">
+              <div class="flex-shrink-0 w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/40 group-hover:shadow-rose-500/60 group-hover:scale-110 transition-all duration-300 relative">
+                <span class="material-icons text-white text-2xl">class</span>
+                <div class="absolute inset-0 rounded-2xl bg-white/20 group-hover:bg-white/30 transition-all"></div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h4 class="font-black text-lg text-slate-900 dark:text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-rose-600 group-hover:to-amber-500 transition-all duration-300 truncate">{{ detail.class.className }}</h4>
+                <div class="text-sm font-bold text-slate-500 dark:text-slate-400 mt-0.5 truncate">{{ detail.class.level }}</div>
+              </div>
+            </div>
+            <span class="material-icons text-slate-400 dark:text-slate-500 transition-all duration-300 group-hover:text-slate-600 dark:group-hover:text-slate-300 flex-shrink-0 text-xl" [class.rotate-180]="detail.expanded">expand_more</span>
+          </div>
+
+          <!-- Stats badges -->
+          <div class="flex flex-wrap gap-2 pt-2">
+            <span class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-gradient-to-r from-indigo-600/15 to-purple-600/15 dark:from-indigo-500/20 dark:to-purple-500/20 border border-indigo-400/50 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-300 shadow-sm">
+              {{ detail.class.currentStudents }} students
+            </span>
+          </div>
+        </div>
+        
+        <!-- Expanded section -->
+        <div *ngIf="detail.expanded" class="relative z-10 border-t border-slate-200/50 dark:border-slate-700/50">
+          <div class="px-6 py-5 space-y-3">
+            <p class="text-xs font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest flex items-center gap-2">
+              <span class="material-icons text-base">menu_book</span>Courses ({{ detail.courses.length }})
+            </p>
+            
+            <div *ngIf="detail.loadingCourses" class="flex items-center gap-3 py-3">
+              <div class="w-4 h-4 border-2 border-rose-500 border-t-transparent rounded-full animate-spin"></div>
+              <span class="text-sm text-slate-500 dark:text-slate-400 font-bold">Loading courses...</span>
+            </div>
+            
+            <div *ngIf="!detail.loadingCourses" class="space-y-2">
+              <ng-container *ngFor="let c of detail.courses; let i = index">
+                <div *ngIf="c.name" class="group/course p-3 rounded-xl bg-gradient-to-r from-purple-100/40 dark:from-purple-600/15 to-indigo-100/40 dark:to-indigo-600/15 border border-purple-300/50 dark:border-purple-500/30 hover:from-purple-200/60 dark:hover:from-purple-500/25 hover:to-indigo-200/60 dark:hover:to-indigo-500/25 transition-all duration-200 cursor-default">
+                  <div class="flex items-center gap-2">
+                    <span class="material-icons text-sm text-purple-600 dark:text-purple-300">subject</span>
+                    <span class="text-xs font-extrabold text-purple-900 dark:text-purple-100">{{ c.name }}</span>
+                  </div>
+                </div>
+              </ng-container>
+              <div *ngIf="detail.courses.length === 0" class="p-3 rounded-xl text-center text-xs font-bold text-slate-400 dark:text-slate-500 italic">No courses assigned yet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="successMsg" class="p-4 rounded-2xl bg-emerald-500/10 backdrop-blur-md border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 mt-6">{{ successMsg }}</div>
+    <div *ngIf="errorMsg" class="p-4 rounded-2xl bg-rose-500/10 backdrop-blur-md border border-rose-500/20 text-rose-700 dark:text-rose-400 mt-6">{{ errorMsg }}</div>
+  </div>
+</section>

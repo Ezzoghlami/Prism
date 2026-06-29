@@ -1,0 +1,142 @@
+<div class="space-y-5">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 dark:text-white">External Products Import & Moderation</h1>
+      <p class="text-slate-500 dark:text-slate-400">
+        Moderate imported catalog feeds with scores, queue controls, bulk approval/rejection, and publication workflow.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button (click)="bulkAction('APPROVE')" class="btn-emerald">Bulk approve</button>
+      <button (click)="bulkAction('REJECT')" class="btn-rose">Bulk reject</button>
+      <button (click)="load()" class="btn-primary">Refresh</button>
+    </div>
+  </div>
+
+  <p *ngIf="message" class="text-sm text-emerald-600">{{ message }}</p>
+  <p *ngIf="error" class="text-sm text-rose-500">{{ error }}</p>
+
+  <div class="grid grid-cols-2 lg:grid-cols-6 gap-3" *ngIf="stats as s">
+    <div class="stat-card"><p>Total</p><strong>{{ s.total }}</strong></div>
+    <div class="stat-card"><p>Pending</p><strong>{{ s.pending }}</strong></div>
+    <div class="stat-card"><p>Approved</p><strong>{{ s.approved }}</strong></div>
+    <div class="stat-card"><p>Rejected</p><strong>{{ s.rejected }}</strong></div>
+    <div class="stat-card"><p>Published</p><strong>{{ s.published }}</strong></div>
+    <div class="stat-card"><p>Average AI score</p><strong>{{ s.averageScore | number:'1.2-2' }}</strong></div>
+  </div>
+
+  <div class="panel space-y-3">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-3">
+      <input [(ngModel)]="source" placeholder="Import source (amazon, supplier...)" class="field" />
+      <input type="file" accept=".json,.csv,application/json,text/csv" (change)="onFileSelected($event)" class="field" />
+      <button (click)="import()" class="btn-primary">Import JSON/CSV</button>
+      <button (click)="analyze()" class="btn-lite">Analyze AI score</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="grid grid-cols-1 lg:grid-cols-6 gap-3">
+      <input [(ngModel)]="q" (ngModelChange)="onFilterChanged()" placeholder="Search name/category/source/reason" class="field lg:col-span-2" />
+      <select [(ngModel)]="status" (ngModelChange)="onFilterChanged()" class="field">
+        <option value="">All statuses</option>
+        <option value="PENDING">PENDING</option>
+        <option value="APPROVED">APPROVED</option>
+        <option value="REJECTED">REJECTED</option>
+      </select>
+      <input [(ngModel)]="sourceFilter" (ngModelChange)="onFilterChanged()" placeholder="Source filter" class="field" />
+      <input [(ngModel)]="minScore" (ngModelChange)="onFilterChanged()" type="number" min="0" max="1" step="0.01" placeholder="Min score (0-1)" class="field" />
+      <input [(ngModel)]="maxScore" (ngModelChange)="onFilterChanged()" type="number" min="0" max="1" step="0.01" placeholder="Max score (0-1)" class="field" />
+    </div>
+  </div>
+
+  <p *ngIf="loading" class="text-slate-500">Loading moderation queue...</p>
+
+  <div *ngIf="!loading" class="overflow-x-auto border border-slate-200 rounded-2xl bg-white dark:bg-slate-950">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 dark:bg-slate-900 text-xs uppercase text-slate-500">
+        <tr>
+          <th class="px-3 py-2 text-left">Select</th>
+          <th class="px-3 py-2 text-left">Product</th>
+          <th class="px-3 py-2 text-left">Source</th>
+          <th class="px-3 py-2 text-left">Price</th>
+          <th class="px-3 py-2 text-left">AI score</th>
+          <th class="px-3 py-2 text-left">Reason</th>
+          <th class="px-3 py-2 text-left">Status</th>
+          <th class="px-3 py-2 text-left">Published</th>
+          <th class="px-3 py-2 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of products" class="border-t border-slate-100 dark:border-slate-800">
+          <td class="px-3 py-2"><input type="checkbox" [checked]="selectedIds.has(row.id)" (change)="toggleSelection(row.id, $any($event.target).checked)" /></td>
+          <td class="px-3 py-2">
+            <div class="flex items-center gap-2">
+              <img *ngIf="resolveImage(row.externalImageUrl) as image" [src]="image" class="h-10 w-10 rounded-lg object-cover border border-slate-200" />
+              <div>
+                <p class="font-semibold">{{ row.externalName }}</p>
+                <p class="text-xs text-slate-500">{{ row.externalCategory }}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-3 py-2">{{ row.source }}</td>
+          <td class="px-3 py-2">{{ row.externalPrice | number:'1.3-3' }} TND</td>
+          <td class="px-3 py-2">
+            <span class="badge bg-indigo-100 text-indigo-700">{{ ((row.aiScore || 0) * 100) | number:'1.0-0' }}%</span>
+          </td>
+          <td class="px-3 py-2 max-w-xs truncate">{{ row.reason || '-' }}</td>
+          <td class="px-3 py-2">
+            <span class="badge" [ngClass]="{
+              'bg-amber-100 text-amber-700': row.status === 'PENDING',
+              'bg-emerald-100 text-emerald-700': row.status === 'APPROVED',
+              'bg-rose-100 text-rose-700': row.status === 'REJECTED'
+            }">{{ row.status }}</span>
+          </td>
+          <td class="px-3 py-2">
+            <span class="badge" [ngClass]="row.publishedProductId ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'">
+              {{ row.publishedProductId ? ('#' + row.publishedProductId) : 'Not published' }}
+            </span>
+          </td>
+          <td class="px-3 py-2">
+            <div class="flex flex-wrap justify-end gap-1">
+              <button (click)="openPreview(row)" class="btn-lite">Preview</button>
+              <button *ngIf="row.status !== 'APPROVED'" (click)="approve(row.id)" class="btn-emerald">Approve</button>
+              <button *ngIf="row.status !== 'REJECTED'" (click)="reject(row.id)" class="btn-rose">Reject</button>
+              <button *ngIf="row.status === 'APPROVED' && !row.publishedProductId" (click)="publish(row)" class="btn-primary">Publish</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="products.length === 0">
+          <td colspan="9" class="px-3 py-8 text-center text-slate-500">No imported products found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="flex items-center justify-between">
+    <p class="text-xs text-slate-500">Page {{ page + 1 }} / {{ totalPages }} - {{ totalElements }} rows</p>
+    <div class="space-x-2">
+      <button (click)="setPage(page - 1)" [disabled]="page === 0" class="pager-btn">Prev</button>
+      <button (click)="setPage(page + 1)" [disabled]="page >= totalPages - 1" class="pager-btn">Next</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="previewProduct as p" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 p-6 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-xl font-black">{{ p.externalName }}</h3>
+      <button (click)="closePreview()" class="btn-lite">Close</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <img *ngIf="resolveImage(p.externalImageUrl) as image" [src]="image" class="w-full h-56 object-cover rounded-xl border border-slate-200" />
+      <div class="space-y-2 text-sm">
+        <p><strong>Source:</strong> {{ p.source }}</p>
+        <p><strong>Category:</strong> {{ p.externalCategory }}</p>
+        <p><strong>Price:</strong> {{ p.externalPrice | number:'1.3-3' }} TND</p>
+        <p><strong>AI score:</strong> {{ ((p.aiScore || 0) * 100) | number:'1.0-0' }}%</p>
+        <p><strong>Status:</strong> {{ p.status }}</p>
+        <p><strong>Reason:</strong> {{ p.reason || '-' }}</p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+.prof-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.hero-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.hero-kicker {
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  color: #6366f1;
+  font-weight: 700;
+}
+
+.shell-card,
+.class-card,
+.state-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.state-card {
+  background-color: #fff;
+  padding: 1rem;
+}
+
+.state-hint {
+  color: #475569;
+  border-style: dashed;
+}
+
+.section-head h5 {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.attendance-table {
+  font-size: 0.85rem;
+}
+
+.class-card .badge.bg-light {
+  font-size: 0.72rem;
+}
+
+.expander {
+  font-size: 0.85rem;
+  color: #64748b;
+}

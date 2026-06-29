@@ -1,0 +1,62 @@
+.stat-card {
+  @apply p-3 rounded-xl border border-slate-200 bg-white dark:bg-slate-950 dark:border-slate-700;
+}
+.stat-card p {
+  @apply text-xs uppercase text-slate-500;
+}
+.stat-card strong {
+  @apply text-xl font-black;
+}
+.badge {
+  @apply px-2 py-1 rounded-lg text-[10px] font-bold;
+}
+.btn-xs {
+  @apply px-2 py-1 rounded-lg text-[11px] font-bold;
+}
+.field {
+  @apply px-3 py-2 border border-slate-200 rounded-xl;
+}
+
+.loading-fade,
+.content-fade {
+  animation: fadeInSoft 180ms ease-out;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  animation: spin 0.9s linear infinite;
+}
+
+.spinner-track {
+  fill: none;
+  stroke: #cbd5e1;
+  stroke-width: 3;
+}
+
+.spinner-head {
+  fill: none;
+  stroke: #4f46e5;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

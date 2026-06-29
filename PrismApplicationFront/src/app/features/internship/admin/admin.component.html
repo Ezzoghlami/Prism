@@ -1,0 +1,36 @@
+<div class="px-6 pt-12 pb-24 bg-slate-50/50 min-h-screen">
+    <div class="max-w-7xl mx-auto mb-12">
+        <div class="flex items-center gap-3 text-slate-400 text-[10px] font-extrabold uppercase tracking-widest mb-4 italic">
+            <span *ngIf="role === 'ADMIN'">Administration</span>
+            <span *ngIf="role === 'COMPANY'">Company area</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <span class="text-indigo-600">Internship catalog</span>
+        </div>
+        
+        <h1 *ngIf="role === 'ADMIN'" class="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight italic">
+            All internship listings
+        </h1>
+        <h1 *ngIf="role === 'COMPANY'" class="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight italic">
+            My internship listings
+        </h1>
+        
+        <p *ngIf="role === 'ADMIN'" class="text-slate-500 mt-2 font-medium italic">
+            Overview of every internship listing available on the platform.
+        </p>
+        <p *ngIf="role === 'COMPANY'" class="text-slate-500 mt-2 font-medium italic">
+            Manage your postings and review student responses in real time.
+        </p>
+    </div>
+
+    <!-- Admin View: All Internal Stages in Cards -->
+    <div *ngIf="role === 'ADMIN'" class="max-w-7xl mx-auto">
+        <cards [internalOnly]="true" [hideApply]="true" [simpleFilter]="true"></cards>
+    </div>
+
+    <!-- Company View: Own Stages List -->
+    <div *ngIf="role === 'COMPANY'" class="max-w-7xl mx-auto">
+        <app-liste-stages></app-liste-stages>
+    </div>
+</div>

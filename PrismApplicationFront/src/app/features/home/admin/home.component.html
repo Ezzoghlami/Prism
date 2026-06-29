@@ -1,0 +1,98 @@
+<div class="space-y-10 animate-in fade-in duration-500">
+  <!-- Welcome Section -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div>
+      <h1 class="text-4xl font-black text-slate-900 mb-2 font-outfit tracking-tight">Home</h1>
+      <p class="text-slate-500 font-medium">Welcome back, Admin. Here's a system overview.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl hover:bg-slate-50 transition-all shadow-sm">
+        System Report
+      </button>
+      <button class="px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100">
+        Manage Users
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div *ngFor="let stat of statsGroups" 
+         class="p-6 bg-white border border-slate-200 rounded-3xl shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
+      <!-- Color accent bar -->
+      <div class="absolute top-0 left-0 w-full h-1" 
+           [class.bg-indigo-500]="stat.icon === 'users'"
+           [class.bg-emerald-500]="stat.icon === 'book-open'"
+           [class.bg-rose-500]="stat.icon === 'file-text'"
+           [class.bg-amber-500]="stat.icon === 'calendar'"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <div class="p-3 bg-slate-50 rounded-2xl group-hover:bg-opacity-10 transition-colors"
+             [class.group-hover:bg-indigo-600]="stat.icon === 'users'"
+             [class.group-hover:bg-emerald-600]="stat.icon === 'book-open'"
+             [class.group-hover:bg-rose-600]="stat.icon === 'file-text'"
+             [class.group-hover:bg-amber-600]="stat.icon === 'calendar'">
+          <!-- Icons mapping -->
+          <svg *ngIf="stat.icon === 'users'" class="text-indigo-600 group-hover:text-white" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          <svg *ngIf="stat.icon === 'book-open'" class="text-emerald-600 group-hover:text-white" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+          <svg *ngIf="stat.icon === 'file-text'" class="text-rose-600 group-hover:text-white" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><line x1="10" y1="9" x2="8" y2="9"></line></svg>
+          <svg *ngIf="stat.icon === 'calendar'" class="text-amber-600 group-hover:text-white" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 2v4"></path><path d="M16 2v4"></path></svg>
+        </div>
+        <span class="text-xs font-bold px-2 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-lg" *ngIf="stat.trend.startsWith('+')">{{ stat.trend }}</span>
+        <span class="text-xs font-bold px-2 py-1 bg-slate-50 text-slate-500 border border-slate-100 rounded-lg" *ngIf="!stat.trend.startsWith('+')">{{ stat.trend }}</span>
+      </div>
+      <h3 class="text-slate-500 text-sm font-semibold mb-1 uppercase tracking-wider">{{ stat.label }}</h3>
+      <p class="text-3xl font-black text-slate-900 font-outfit">{{ stat.value }}</p>
+    </div>
+  </div>
+
+  <!-- Data Visualization & Activity -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Chart Card -->
+    <div class="lg:col-span-2 p-8 bg-white border border-slate-200 rounded-[2.5rem] shadow-sm">
+      <div class="flex items-center justify-between mb-8">
+        <h3 class="text-xl font-bold text-slate-900 font-outfit">Platform Usage</h3>
+        <select class="bg-slate-50 border-none text-sm font-bold text-slate-600 rounded-xl px-4 py-2 outline-none">
+          <option>This Week</option>
+          <option>Last Week</option>
+        </select>
+      </div>
+      <div class="h-[300px] relative">
+        <canvas #gpaChart></canvas>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="p-8 bg-white border border-slate-200 rounded-[2.5rem] shadow-sm">
+      <h3 class="text-xl font-bold text-slate-900 mb-8 font-outfit">System Logs</h3>
+      <div class="space-y-6">
+        <div *ngFor="let activity of recentActivities" class="flex items-center gap-4 group cursor-pointer p-2 -mx-2 rounded-2xl hover:bg-slate-50 transition-colors">
+          <div class="h-12 w-12 flex-shrink-0 rounded-2xl bg-white border border-slate-100 flex items-center justify-center relative shadow-sm group-hover:shadow-md transition-all">
+            <div class="h-2.5 w-2.5 rounded-full z-10" 
+                 [class.bg-blue-500]="activity.type === 'User'"
+                 [class.bg-rose-500]="activity.type === 'System'"
+                 [class.bg-amber-500]="activity.type === 'Événement'"></div>
+             <div *ngIf="activity.type === 'System'" class="absolute inset-0 rounded-2xl bg-rose-500/20 animate-pulse-red"></div>
+             <div class="absolute inset-0 blur-sm opacity-10 rounded-2xl"
+                  [class.bg-blue-500]="activity.type === 'User'"
+                  [class.bg-rose-500]="activity.type === 'System'"
+                  [class.bg-amber-500]="activity.type === 'Événement'"></div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-0.5">
+              <h4 class="text-sm font-bold text-slate-900 truncate group-hover:text-indigo-600 transition-colors">{{ activity.title }}</h4>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-500 text-white animate-pulse" *ngIf="activity.type === 'System'">ALERT</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">{{ activity.type }}</span>
+              <span class="text-xs font-medium text-slate-400">{{ activity.time }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="w-full mt-8 py-3 bg-slate-50 text-slate-600 font-bold rounded-2xl hover:bg-slate-100 transition-all">
+        View All Logs
+      </button>
+    </div>
+  </div>
+</div>

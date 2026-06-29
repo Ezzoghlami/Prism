@@ -1,0 +1,91 @@
+<div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden animate-in fade-in duration-500 max-w-5xl mx-auto flex flex-col min-h-[85vh]">
+    <!-- Header -->
+    <div class="p-8 bg-slate-900 text-white flex items-center justify-between relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-indigo-400 via-transparent to-transparent"></div>
+        
+        <div class="flex items-center gap-6 relative z-10">
+            <button (click)="retourListe()" 
+                    class="p-2.5 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            </button>
+            <div>
+                <h2 class="text-2xl font-extrabold tracking-tight italic">Application file</h2>
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mt-0.5">{{ titreStage }}</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4 relative z-10">
+            <div *ngIf="statusS && statusS !== 'EN_ATTENTE'" class="flex items-center gap-2">
+                <span *ngIf="statusS === 'ACCEPTEE'" class="px-4 py-2 bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold rounded-full uppercase tracking-wider border border-emerald-500/30">
+                    SELECTED
+                </span>
+                <span *ngIf="statusS === 'REFUSEE'" class="px-4 py-2 bg-rose-500/20 text-rose-400 text-[10px] font-extrabold rounded-full uppercase tracking-wider border border-rose-500/30">
+                    REJECTED
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="p-8 flex-auto font-bold">
+        <div *ngIf="loading" class="flex items-center justify-center py-20">
+            <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600"></div>
+        </div>
+        
+        <div *ngIf="loadError" class="p-4 bg-rose-50 border border-rose-100 rounded-2xl text-rose-700 text-sm font-bold flex items-center gap-3 italic">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            {{ loadError }}
+        </div>
+
+        <!-- Documents -->
+        <div *ngIf="!loading && !loadError" class="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
+            
+            <!-- CV Section -->
+            <div class="flex flex-col h-full italic">
+                <div class="flex items-center justify-between mb-4 px-2">
+                    <h3 class="text-sm font-extrabold text-slate-400 uppercase tracking-widest italic">CV</h3>
+                    <button [disabled]="!cvPdfUrl" (click)="telecharger(cvPdfUrl, 'cv.pdf')"
+                            class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all disabled:opacity-30">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </button>
+                </div>
+                <div class="flex-auto h-[500px] bg-slate-50 border border-slate-100 rounded-[2rem] overflow-hidden shadow-inner">
+                    <iframe *ngIf="safeCvUrl" [src]="safeCvUrl" class="w-full h-full border-none"></iframe>
+                    <div *ngIf="!safeCvUrl" class="h-full flex items-center justify-center p-10 text-center text-slate-400 text-xs font-bold leading-relaxed">
+                        NO CV UPLOADED
+                    </div>
+                </div>
+            </div>
+
+            <!-- Motivation Section -->
+            <div class="flex flex-col h-full italic">
+                <div class="flex items-center justify-between mb-4 px-2 italic">
+                    <h3 class="text-sm font-extrabold text-slate-400 uppercase tracking-widest italic">Cover letter</h3>
+                    <button [disabled]="!lettrePdfUrl" (click)="telecharger(lettrePdfUrl, 'motivation.pdf')"
+                            class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all disabled:opacity-30">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </button>
+                </div>
+                <div class="flex-auto h-[500px] bg-slate-50 border border-slate-100 rounded-[2rem] overflow-hidden shadow-inner">
+                    <iframe *ngIf="safeLettreUrl" [src]="safeLettreUrl" class="w-full h-full border-none"></iframe>
+                    <div *ngIf="!safeLettreUrl" class="h-full flex items-center justify-center p-10 text-center text-slate-400 text-xs font-bold leading-relaxed italic">
+                        NO COVER LETTER UPLOADED
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <div *ngIf="!loading && !loadError && (!statusS || statusS === 'EN_ATTENTE')" 
+         class="p-8 bg-slate-50 border-t border-slate-100 flex items-center justify-center gap-4 italic font-bold">
+        <button (click)="refuser()" 
+                class="px-10 py-3 bg-white border border-rose-200 text-rose-600 text-sm font-extrabold rounded-2xl hover:bg-rose-50 transition-all shadow-sm italic">
+            Reject application
+        </button>
+        <button (click)="accepter()" 
+                class="px-10 py-3 bg-indigo-600 text-white text-sm font-extrabold rounded-2xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100 italic">
+            Accept applicant
+        </button>
+    </div>
+</div>

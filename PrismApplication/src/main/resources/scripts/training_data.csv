@@ -1,0 +1,51 @@
+skills,filiere,specialite,job_title,job_desc,matched
+"java, spring boot, angular, sql",informatique,génie logiciel,développeur fullstack java,stage pfe développement application web avec spring boot et angular,1
+"python, pandas, scikit-learn, machine learning",informatique,data science,data scientist stagiaire,analyse de données et mise en place de modèles prédictifs,1
+"html, css, javascript, react, node.js",informatique,web,développeur frontend react,création d'interfaces modernes avec react et intégration api rest,1
+"php, laravel, mysql, bootstrap",informatique,web,développeur backend php,maintenance et évolution d'une plateforme e-commerce sous laravel,1
+"flutter, dart, firebase, mobile",informatique,mobile,stagiaire développeur mobile,conception et développement d'une application cross-platform flutter,1
+"docker, kubernetes, aws, linux",informatique,devops,ingénieur devops stagiaire,automatisation des déploiements et gestion de l'infrastructure cloud,1
+"c#, .net core, sql server",informatique,génie logiciel,développeur .net core,développement d'applications d'entreprise robustes avec .net,1
+"kotlin, android studio, retrofit",informatique,mobile,développeur android native,création d'une application android performante pour le secteur bancaire,1
+"swift, ios, xcode, cocoapods",informatique,mobile,développeur ios,développement d'une application iphone avec les dernières technologies apple,1
+"mongodb, express, react, node",informatique,web,fullstack mern developer,développement d'une single page application avec la stack mern,1
+"java, hibernate, maven",informatique,génie logiciel,développeur backend java,conception de microservices java pour une plateforme de streaming,1
+"tableau, powerbi, sql, excel",commerce,business intelligence,consultant bi junior,création de tableaux de bord pour l'aide à la décision,1
+"cybersecurity, ethical hacking, networking",informatique,sécurité,stagiaire cybersécurité,audit de sécurité et tests de pénétration sur le réseau interne,1
+"vue.js, javascript, tailwind css",informatique,web,frontend developer vue.js,intégration de maquettes figma en composants réutilisables vue.js,1
+"ruby on rails, postgresql, redis",informatique,web,développeur ruby on rails,développement d'une api performante pour une startup fintech,1
+"c++, embedded systems, arduino",électronique,systèmes embarqués,ingénieur systèmes embarqués,programmation de microcontrôleurs pour l'iot,1
+"ui/ux, figma, adobe xd",design,multimédia,stagiaire ui/ux designer,conception d'expériences utilisateur et design d'interfaces mobiles,1
+"digital marketing, seo, ads",commerce,marketing,chargé de marketing digital,optimisation du référencement et gestion des campagnes publicitaires,1
+"finance, comptabilité, excel",finance,comptabilité,assistant comptable,gestion de la paie et suivi de la trésorerie de l'entreprise,1
+"commerical, vente, négociation",commerce,commerce,stagiaire commercial,prospection de nouveaux clients et vente de services b2b,1
+"java, spring",commerce,marketing,développeur java,développement backend,0
+"marketing digital, seo",informatique,génie logiciel,digital marketer,gestion seo,0
+"comptabilité, finance",informatique,data science,comptable,gestion financière,0
+"python, data science",commerce,finance,data scientist,analyse de données,0
+"flutter, mobile",design,multimédia,développeur mobile,création app,0
+"java, spring boot, angular",informatique,génie logiciel,développeur fullstack,conception web spring angular,1
+"angular, nodejs, typescript",informatique,web,développeur web,javascript fullstack development,1
+"python, machine learning, deep learning",informatique,intelligence artificielle,stagiaire ia,recherche et développement en vision par ordinateur,1
+"sql, pl/sql, oracle",informatique,bases de données,administrateur bdd stagiaire,optimisation de requêtes et gestion de bases de données,1
+"react native, expo, redux",informatique,mobile,développeur mobile react native,maintenance d'une application mobile hybride,1
+"jenkins, gitlab ci, terraform",informatique,devops,stagiaire cloud & devops,mise en place de pipelines de déploiement continu,1
+"typescript, nestjs, graphql",informatique,web,backend engineer nodejs,conception d'une api backend avec nestjs et graphql,1
+"django, python, celery",informatique,web,développeur python django,développement d'une application web scalable avec django,1
+"wordpress, elementor, seo",informatique,web,créateur de sites web wordpress,création et personnalisation de thèmes wordpress,1
+"spark, hadoop, big data",informatique,big data,stagiaire data engineer,traitement de gros volumes de données avec l'écosystème big data,1
+"go, docker, microservices",informatique,systèmes,développeur golang,développement de services backend ultra-performants en go,1
+"qa, selenium, cypress",informatique,test,testeur qa automation,automatisation des tests fonctionnels et de non-régression,1
+"unity, c#, game design",informatique,jeux vidéos,développeur de jeux unity,création de mécaniques de jeu et d'environnements 3d,1
+"abap, sap, business",informatique,systèmes d'information,stagiaire consultant sap,développement de modules personnalisés sur sap erp,1
+"salesforce, apex, crm",commerce,systèmes d'information,stagiaire salesforce,configuration et personnalisation de la plateforme salesforce,1
+"java, angular",marketing,commerce,fullstack developer,web apps,0
+"excel, word",informatique,génie logiciel,assistant administratif,secrétariat,0
+"php, mysql",finance,comptabilité,web developer,site web,0
+"aws, cloud",commerce,commerce,cloud engineer,infrastructure,0
+"c#, .net",design,multimédia,développeur .net,apps,0
+"java, spring boot, hibernate",informatique,génie logiciel,backend dev java,microservices java development,1
+"javascript, html5, css3, scss",informatique,web,intégrateur web,développement d'interfaces responsive et modernes,1
+"r, statistical modeling, analysis",mathématiques,statistiques,stagiaire statisticien,analyse statistique de données complexes,1
+"linux, bash, security, firewall",informatique,réseaux,administrateur systèmes et réseaux,sécurisation des serveurs et maintenance réseau,1
+"illustrator, photoshop, indesign",design,graphisme,graphiste stagiaire,création de supports de communication visuelle,1

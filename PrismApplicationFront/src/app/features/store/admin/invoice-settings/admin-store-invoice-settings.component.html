@@ -1,0 +1,182 @@
+<div class="space-y-5">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 dark:text-white">Invoice PDF Settings</h1>
+      <p class="text-slate-500 dark:text-slate-400">
+        Configure branding, digital signature, and automatic VAT rules used during invoice generation.
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <button (click)="preview()" class="btn-lite" [disabled]="previewing">{{ previewing ? 'Previewing...' : 'Preview PDF' }}</button>
+      <button (click)="save()" class="btn-primary" [disabled]="saving">{{ saving ? 'Saving...' : 'Save settings' }}</button>
+    </div>
+  </div>
+
+  <p *ngIf="loading" class="text-slate-500">Loading invoice settings...</p>
+  <p *ngIf="message" class="text-sm text-emerald-600">{{ message }}</p>
+  <p *ngIf="error" class="text-sm text-rose-500">{{ error }}</p>
+
+  <div *ngIf="!loading" class="space-y-4">
+    <div class="flex gap-2">
+      <button (click)="selectTab('AUTOMATIC')" class="tab-btn" [class.tab-active]="activeTab==='AUTOMATIC'">Automatic settings</button>
+      <button (click)="selectTab('MANUAL')" class="tab-btn" [class.tab-active]="activeTab==='MANUAL'">Manual settings</button>
+    </div>
+
+    <section *ngIf="activeTab === 'AUTOMATIC'" class="panel space-y-5">
+      <h2 class="section-title">Automatic VAT Rules</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label class="label">Default TVA (%)</label>
+          <input [(ngModel)]="settings.vatRatePercent" type="number" step="0.001" min="0" max="100" class="field" />
+        </div>
+        <div>
+          <label class="label">Invoice Prefix</label>
+          <input [(ngModel)]="settings.invoicePrefix" class="field" />
+        </div>
+        <div>
+          <label class="label">Default Payment Label</label>
+          <input [(ngModel)]="settings.defaultPaymentLabel" class="field" />
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="section-head">
+          <h3 class="sub-title">Payment Method Rules</h3>
+          <button (click)="addPaymentRule()" class="btn-lite btn-small">Add Rule</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th>Payment Method</th>
+                <th>TVA %</th>
+                <th>Label</th>
+                <th>Active</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let rule of settings.paymentVatRules; let i = index">
+                <td>
+                  <select [(ngModel)]="rule.paymentMethod" class="field">
+                    <option *ngFor="let method of paymentMethods" [value]="method">{{ method }}</option>
+                  </select>
+                </td>
+                <td><input [(ngModel)]="rule.vatRatePercent" type="number" step="0.001" min="0" max="100" class="field" /></td>
+                <td><input [(ngModel)]="rule.label" class="field" /></td>
+                <td class="cell-center"><input type="checkbox" [(ngModel)]="rule.active" /></td>
+                <td class="cell-right"><button (click)="removePaymentRule(i)" class="btn-danger">Remove</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="section-head">
+          <h3 class="sub-title">Country Overrides (Optional)</h3>
+          <div class="flex gap-2">
+            <label class="toggle slim"><input type="checkbox" [(ngModel)]="showCountryRules" /> Enabled</label>
+            <button *ngIf="showCountryRules" (click)="addCountryRule()" class="btn-lite btn-small">Add Country Rule</button>
+          </div>
+        </div>
+        <div *ngIf="showCountryRules" class="table-wrapper">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th>Country</th>
+                <th>TVA %</th>
+                <th>Label</th>
+                <th>Active</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let rule of settings.countryVatRules; let i = index">
+                <td><input [(ngModel)]="rule.countryCode" maxlength="2" class="field uppercase" /></td>
+                <td><input [(ngModel)]="rule.vatRatePercent" type="number" step="0.001" min="0" max="100" class="field" /></td>
+                <td><input [(ngModel)]="rule.label" class="field" /></td>
+                <td class="cell-center"><input type="checkbox" [(ngModel)]="rule.active" /></td>
+                <td class="cell-right"><button (click)="removeCountryRule(i)" class="btn-danger">Remove</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section *ngIf="activeTab === 'MANUAL'" class="space-y-4">
+      <div class="panel space-y-4">
+        <h2 class="section-title">Branding</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div><label class="label">Company Name</label><input [(ngModel)]="settings.companyName" class="field" /></div>
+          <div><label class="label">Website</label><input [(ngModel)]="settings.companyWebsite" class="field" /></div>
+          <div><label class="label">Address Line 1</label><input [(ngModel)]="settings.companyLine1" class="field" /></div>
+          <div><label class="label">Address Line 2</label><input [(ngModel)]="settings.companyLine2" class="field" /></div>
+          <div><label class="label">Phone</label><input [(ngModel)]="settings.companyPhone" class="field" /></div>
+          <div><label class="label">Email</label><input [(ngModel)]="settings.companyEmail" class="field" /></div>
+          <div><label class="label">Tax Registration</label><input [(ngModel)]="settings.matriculeFiscal" class="field" /></div>
+          <div><label class="label">Currency</label><input [(ngModel)]="settings.currencyLabel" class="field" /></div>
+        </div>
+      </div>
+
+      <div class="panel space-y-4">
+        <h2 class="section-title">Company Logo</h2>
+        <div class="logo-actions">
+          <input type="file" accept="image/*" (change)="onLogoFileSelected($event)" />
+          <button (click)="removeLogo()" class="btn-danger" [disabled]="logoRemoving || !settings.logoClasspath">
+            {{ logoRemoving ? 'Removing...' : 'Remove Logo' }}
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">Upload, preview, replace or remove the logo used in generated invoices.</p>
+        <div *ngIf="logoPreviewUrl && settings.showCompanyLogo" class="preview-card">
+          <img [src]="logoPreviewUrl" alt="Company logo preview" class="logo-preview" />
+        </div>
+        <p *ngIf="!logoPreviewUrl || !settings.showCompanyLogo" class="text-sm text-slate-500">No logo shown in PDF.</p>
+      </div>
+
+      <div class="panel space-y-4">
+        <h2 class="section-title">Handwritten Digital Signature</h2>
+        <p class="text-sm text-slate-500">Sign directly using mouse, touchpad, or stylus. Save settings to apply to generated invoices.</p>
+        <canvas
+          #signatureCanvas
+          class="signature-canvas"
+          (pointerdown)="onPointerDown($event)"
+          (pointermove)="onPointerMove($event)"
+          (pointerup)="onPointerUp($event)"
+          (pointerleave)="onPointerUp($event)"
+        ></canvas>
+        <div class="flex gap-2">
+          <button (click)="clearSignature()" class="btn-lite btn-small">Clear</button>
+          <button (click)="reSign()" class="btn-lite btn-small">Re-sign</button>
+        </div>
+        <div *ngIf="signaturePreviewUrl" class="preview-card">
+          <img [src]="signaturePreviewUrl" alt="Signature preview" class="signature-preview" />
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Last digital signature:
+          <span class="font-semibold text-slate-700 dark:text-slate-200">
+            {{ settings.signatureSignedBy || 'Not signed yet' }}
+          </span>
+          <span *ngIf="settings.signatureSignedAt"> — {{ settings.signatureSignedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+        </p>
+      </div>
+
+      <div class="panel space-y-4">
+        <h2 class="section-title">Legal & Visibility</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="md:col-span-2"><label class="label">Footer Text</label><textarea [(ngModel)]="settings.footerNotes" rows="3" class="field"></textarea></div>
+          <div class="md:col-span-2"><label class="label">Legal Notes</label><textarea [(ngModel)]="settings.customLegalText" rows="3" class="field"></textarea></div>
+          <div class="md:col-span-2"><label class="label">Thank you Message</label><textarea [(ngModel)]="settings.thankYouMessage" rows="2" class="field"></textarea></div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+          <label class="toggle"><input type="checkbox" [(ngModel)]="settings.showCompanyLogo" /> Show logo</label>
+          <label class="toggle"><input type="checkbox" [(ngModel)]="settings.showSignature" /> Show signature</label>
+          <label class="toggle"><input type="checkbox" [(ngModel)]="settings.showLegalNote" /> Show legal note</label>
+          <label class="toggle"><input type="checkbox" [(ngModel)]="settings.showPaymentDetails" /> Show payment details</label>
+          <label class="toggle"><input type="checkbox" [(ngModel)]="settings.showVatBreakdown" /> Show tax breakdown</label>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

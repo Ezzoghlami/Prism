@@ -1,0 +1,12 @@
+.store-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}

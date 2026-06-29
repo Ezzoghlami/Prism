@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.font-inter {
+  font-family: 'Inter', sans-serif;
+}
+
+.font-outfit {
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Custom animation for the background 404 text */
+@keyframes complexFloat {
+  0%, 100% { 
+    transform: translateY(0) rotate(0deg) scale(1); 
+  }
+  33% { 
+    transform: translateY(-30px) rotate(2deg) scale(1.05); 
+  }
+  66% { 
+    transform: translateY(-15px) rotate(-2deg) scale(0.98); 
+  }
+}
+
+@keyframes bounce-gentle {
+  0%, 100% { 
+    transform: translateY(0) scale(1); 
+  }
+  50% { 
+    transform: translateY(-25px) scale(1.1); 
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.2; transform: scale(1.5) blur(30px); }
+  50% { opacity: 0.4; transform: scale(1.8) blur(45px); }
+}
+
+.animate-float-slow { animation: complexFloat 8s ease-in-out infinite; }
+.animate-float-medium { animation: complexFloat 6s ease-in-out infinite; }
+.animate-float-fast { animation: complexFloat 4s ease-in-out infinite; }
+.animate-bounce-gentle { animation: bounce-gentle 3s ease-in-out infinite; }
+.animate-pulse-glow { animation: pulse-glow 4s ease-in-out infinite; }

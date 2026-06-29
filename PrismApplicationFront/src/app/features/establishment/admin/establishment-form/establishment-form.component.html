@@ -1,0 +1,123 @@
+<section class="form-page">
+  <div class="hero-card mb-4">
+    <a routerLink="/admin/establishments" class="btn btn-outline-secondary btn-sm">Back</a>
+    <div>
+      <h4 class="mb-0">{{ isEdit ? 'Edit Etablissement' : 'New Etablissement' }}</h4>
+      <p class="text-muted mb-0">
+      {{ isEdit ? 'Update the school information' : 'Register a new school on the platform' }}
+      </p>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show">
+    <strong>Error:</strong> {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <div *ngIf="success" class="alert alert-success alert-dismissible fade show">
+    <strong>Success!</strong> Etablissement {{ isEdit ? 'updated' : 'created' }} successfully.
+    <button type="button" class="btn-close" (click)="success = false"></button>
+  </div>
+
+  <div class="card shell-card">
+    <div class="card-header bg-white">
+      <h6 class="mb-0">School Information</h6>
+    </div>
+    <div class="card-body">
+      <form (ngSubmit)="save()" #f="ngForm">
+      <div class="mb-3">
+        <label class="form-label">Name <span class="text-danger">*</span></label>
+        <input
+          class="form-control"
+          [class.is-invalid]="nameInput.invalid && nameInput.touched"
+          [(ngModel)]="form.name"
+          name="name"
+          #nameInput="ngModel"
+          required
+          placeholder="Official school name"
+        />
+        <div class="invalid-feedback">Name is required.</div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Email <span class="text-danger">*</span></label>
+          <input
+            class="form-control"
+            [class.is-invalid]="emailInput.invalid && emailInput.touched"
+            type="email"
+            [(ngModel)]="form.email"
+            name="email"
+            #emailInput="ngModel"
+            required
+            placeholder="contact@school.tn"
+          />
+          <div class="invalid-feedback">Valid email is required.</div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Phone</label>
+          <input class="form-control" [(ngModel)]="form.phone" name="phone" placeholder="ex: 71 234 567" />
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Address</label>
+        <input class="form-control" [(ngModel)]="form.address" name="address" placeholder="Street address" />
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">City <span class="text-danger">*</span></label>
+          <input
+            class="form-control"
+            [class.is-invalid]="cityInput.invalid && cityInput.touched"
+            [(ngModel)]="form.city"
+            name="city"
+            #cityInput="ngModel"
+            required
+            placeholder="ex: Tunis"
+          />
+          <div class="invalid-feedback">City is required.</div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Country <span class="text-danger">*</span></label>
+          <input
+            class="form-control"
+            [class.is-invalid]="countryInput.invalid && countryInput.touched"
+            [(ngModel)]="form.country"
+            name="country"
+            #countryInput="ngModel"
+            required
+            placeholder="ex: Tunisia"
+          />
+          <div class="invalid-feedback">Country is required.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Website</label>
+          <input class="form-control" [(ngModel)]="form.website" name="website" placeholder="ex: www.school.tn" />
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Status</label>
+          <select class="form-select" [(ngModel)]="form.status" name="status">
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+            <option value="SUSPENDED">Suspended</option>
+          </select>
+        </div>
+      </div>
+
+        <hr />
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary" [disabled]="f.invalid || saving">
+            <span *ngIf="saving" class="spinner-border spinner-border-sm me-2"></span>
+            {{ saving ? 'Saving...' : isEdit ? 'Update' : 'Create' }}
+          </button>
+          <a routerLink="/admin/establishments" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
