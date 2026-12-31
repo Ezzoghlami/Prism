@@ -1,128 +1,115 @@
-import pandas as pd
-from fastapi import FastAPI
-import re
-import random
-import joblib
 import os
+import random
+import re
 
-app = FastAPI()
+import joblib
+import pandas as pd
+from fastapi import FastAPI, HTTPException
 
-# Load the model
-model_path = os.path.join(os.path.dirname(__file__), "model.pkl")
+app = FastAPI(title="PRISM Student Analytics API", version="1.0.0")
+
+MODEL_PATH = os.path.join(os.path.dirname(__file__), "model.pkl")
 try:
-    model = joblib.load(model_path)
-    print(f"AI Model loaded successfully from {model_path}")
-except Exception as e:
-    print(f"Error loading model: {e}")
+    model = joblib.load(MODEL_PATH)
+    print(f"AI model loaded from {MODEL_PATH}")
+except Exception as exc:
+    print(f"AI model unavailable: {exc}")
     model = None
 
-@app.get("/")
-def read_root():
-    return {"status": "online", "message": "AI Analysis Service is running on port 8055"}
 
 def extract_grades(text):
     parts = text.split(", ")
     grades = []
     status = "Unknown"
-    for p in parts:
-        if "Current Status:" in p:
-            status = p.replace("Current Status: ", "").strip()
-        elif ":" in p:
-            match = re.match(r"(.*): ([\d\.]+)", p)
+    for part in parts:
+        if "Current Status:" in part:
+            status = part.replace("Current Status: ", "").strip()
+        elif ":" in part:
+            match = re.match(r"(.*): ([\d\.]+)", part)
             if match:
                 grades.append({"subject": match.group(1).strip(), "score": float(match.group(2))})
     return grades, status
 
+
+def predict_probability(avg, absences, tentatives, status):
+    if model is not None:
+        features = pd.DataFrame(
+            [[avg, absences, tentatives]],
+            columns=["avg", "absences", "tentatives"],
+        )
+        return round(float(model.predict_proba(features)[0][1]) * 100, 1)
+    return min(99, round((avg / 20 * 100) + (5 if status == "GOLD" else 0), 1))
+
+
+@app.get("/")
+def read_root():
+    return {"status": "online", "message": "PRISM student analytics service"}
+
+
 @app.post("/analyze-grades")
 def analyze(data: dict):
     grades, status = extract_grades(data.get("grades", ""))
-    if not grades: return {"analysis": "Insufficient data."}
+    if not grades:
+        return {"analysis": "Insufficient data."}
 
-    scores = [g['score'] for g in grades]
+    scores = [grade["score"] for grade in grades]
     avg = sum(scores) / len(scores)
-    best = max(grades, key=lambda x: x['score'])
-    worst = min(grades, key=lambda x: x['score'])
-
-    # 📈 TREND CALCULATION
-    last_score = grades[-1]['score']
+    best = max(grades, key=lambda grade: grade["score"])
+    worst = min(grades, key=lambda grade: grade["score"])
     trend = "STABLE"
-    if last_score > avg + 1: trend = "ASCENDING 🚀"
-    elif last_score < avg - 1: trend = "DESCENDING ⚠️"
+    if scores[-1] > avg + 1:
+        trend = "ASCENDING"
+    elif scores[-1] < avg - 1:
+        trend = "DESCENDING"
 
-    # 🔮 PRÉDICTION (IA)
-    absences = data.get("absences", 0)
-    tentatives = data.get("tentatives", 1)
-    
-    if model:
-        # Use DataFrame to avoid feature name warnings
-        input_data = pd.DataFrame([[avg, absences, tentatives]], columns=["avg", "absences", "tentatives"])
-        prediction_proba = model.predict_proba(input_data)[0][1] * 100
-        prediction = round(prediction_proba, 1)
-        print(f"DEBUG: AI Prediction for avg={avg}, abs={absences}, tent={tentatives} => {prediction}%")
-    else:
-        prediction = min(99, round((avg/20*100) + (5 if status=="GOLD" else 0), 1))
-        print("DEBUG: Fallback prediction used (Model not loaded)")
+    absences = int(data.get("absences", 0))
+    tentatives = int(data.get("tentatives", 1))
+    probability = predict_probability(avg, absences, tentatives, status)
 
-    # 🎨 REPORT GENERATION (English)
     quotes = [
         "Success is the sum of small efforts repeated day after day.",
-        "Your potential is infinite, focus on the next step.",
+        "Your potential is infinite; focus on the next step.",
         "Excellence is not an act, but a habit.",
-        "Perseverance transforms failure into success."
+        "Perseverance transforms failure into success.",
     ]
 
-    # Structure expected by frontend (indices 2, 3, 4):
-    report = "✨ INTELLIGENT PEDAGOGICAL REPORT ✨\n"
-    report += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-    report += f"📊 STATUS : {status}\n"
-    report += f"📈 TREND : {trend}\n"
-    report += f"🎯 PROBABILITY : {prediction}%\n\n"
-
-    report += f"🌟 MAJOR STRENGTH :\n"
-    report += f"Congratulations! You excel particularly in '{best['subject']}' with a score of {best['score']}/20. Keep building on this strength.\n\n"
-
-    report += f"🛠️ GROWTH AREA :\n"
-    report += f"The subject '{worst['subject']}' ({worst['score']}/20) requires strategic attention. Targeted revision could significantly stabilize your average.\n\n"
-
-    report += f"💡 EXPERT STRATEGY :\n"
-    if trend == "ASCENDING 🚀":
-        report += "Your progress is excellent! Keep this momentum to reach Silver or Gold status."
-    elif prediction > 80:
-        report += "Your foundations are solid. Focus on consistency to guarantee your final success."
-    elif prediction > 50:
-        report += f"You are on the right track, but '{worst['subject']}' is holding back your average. A small extra effort will be enough."
+    report = "INTELLIGENT PEDAGOGICAL REPORT\n"
+    report += f"STATUS: {status}\nTREND: {trend}\nPREDICTED PROBABILITY: {probability}%\n\n"
+    report += f"MAJOR STRENGTH: {best['subject']} ({best['score']}/20).\n"
+    report += f"GROWTH AREA: {worst['subject']} ({worst['score']}/20).\n\n"
+    if trend == "ASCENDING":
+        report += "Your progress is improving. Keep this momentum."
+    elif probability > 80:
+        report += "Your foundations look solid. Focus on consistency."
+    elif probability > 50:
+        report += f"Pay particular attention to {worst['subject']}."
     else:
-        report += f"Warning: Your current average is critical. Absolute priority on '{worst['subject']}' and ask for help if needed to get back on track."
-    
+        report += f"Prioritize {worst['subject']} and seek support."
     if absences > 2:
-        report += f" (Note: Your {absences} absences are weighing heavily on your score)."
-
-    report += f"\n\n✨ DAILY THOUGHT :\n"
-    report += f"{random.choice(quotes)}"
-
+        report += f" Recorded absences: {absences}."
+    report += f"\n\nDAILY THOUGHT: {random.choice(quotes)}"
     return {"analysis": report}
+
 
 @app.post("/predict")
 def predict_only(data: dict):
     grades, status = extract_grades(data.get("grades", ""))
-    if not grades: return {"probability": 0}
-    
-    scores = [g['score'] for g in grades]
-    avg = sum(scores) / len(scores)
-    
-    absences = data.get("absences", 0)
-    tentatives = data.get("tentatives", 1)
+    if not grades:
+        raise HTTPException(status_code=422, detail="At least one grade is required.")
+    avg = sum(grade["score"] for grade in grades) / len(grades)
+    probability = predict_probability(
+        avg,
+        int(data.get("absences", 0)),
+        int(data.get("tentatives", 1)),
+        status,
+    )
+    return {"probability": probability}
 
-    if model:
-        input_data = pd.DataFrame([[avg, absences, tentatives]], columns=["avg", "absences", "tentatives"])
-        prediction_proba = model.predict_proba(input_data)[0][1] * 100
-        prediction = round(prediction_proba, 1)
-        print(f"DEBUG: AI Prediction (Rapid) => {prediction}%")
-    else:
-        prediction = min(99, round((avg/20*100) + (5 if status=="GOLD" else 0), 1))
-    
-    return {"probability": prediction}
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8055)
+    uvicorn.run(
+        app,
+        host=os.getenv("AI_SERVICE_HOST", "0.0.0.0"),
+        port=int(os.getenv("AI_SERVICE_PORT", "8055")),
+    )
