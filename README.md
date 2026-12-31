@@ -1,8 +1,20 @@
 # PRISM — Hybrid Cloud Learning Management System
 
-\<p align="center">   \<strong>A hybrid-cloud platform combining application services, cloud infrastructure and AI-powered learning capabilities.\</strong> \</p>
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Cloud-Hybrid-blue?style=flat-square](https://img.shields.io/badge/Cloud-Hybrid-blue?style=flat-square)" alt="Hybrid Cloud">   \<img src="[https://img.shields.io/badge/OpenStack-Infrastructure-red?style=flat-square](https://img.shields.io/badge/OpenStack-Infrastructure-red?style=flat-square)" alt="OpenStack">   \<img src="[https://img.shields.io/badge/Azure-Cloud-blue?style=flat-square](https://img.shields.io/badge/Azure-Cloud-blue?style=flat-square)" alt="Microsoft Azure">   \<img src="[https://img.shields.io/badge/Kubernetes-Container%20Orchestration-326CE5?style=flat-square](https://img.shields.io/badge/Kubernetes-Container%20Orchestration-326CE5?style=flat-square)" alt="Kubernetes">   \<img src="[https://img.shields.io/badge/Spring%20Boot-Backend-6DB33F?style=flat-square](https://img.shields.io/badge/Spring%20Boot-Backend-6DB33F?style=flat-square)" alt="Spring Boot">   \<img src="[https://img.shields.io/badge/Angular-Frontend-DD0031?style=flat-square](https://img.shields.io/badge/Angular-Frontend-DD0031?style=flat-square)" alt="Angular"> \</p>
+# PRISM — Hybrid Cloud Learning Management System
+
+**A hybrid-cloud platform combining application services, cloud infrastructure and AI-powered learning capabilities.**
+
+![Cloud](https://img.shields.io/badge/Cloud-Hybrid-blue?style=flat-square)
+![OpenStack](https://img.shields.io/badge/OpenStack-Infrastructure-red?style=flat-square)
+![Azure](https://img.shields.io/badge/Azure-Cloud-blue?style=flat-square)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-Container_Orchestration-326CE5?style=flat-square)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-Backend-6DB33F?style=flat-square)
+![Angular](https://img.shields.io/badge/Angular-Frontend-DD0031?style=flat-square)
+
+---
+
+
 
 ---
 
